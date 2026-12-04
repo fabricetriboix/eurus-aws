@@ -11,11 +11,11 @@ data "aws_iam_policy_document" "amg_assume_role_policy" {
 }
 
 resource "aws_iam_role" "amg" {
-  name               = "${var.org}-${var.project}-${var.env}-${var.region}-amg"
+  name               = "amg-${var.org}-${var.project}-${var.env}-${var.region}"
   assume_role_policy = data.aws_iam_policy_document.amg_assume_role_policy.json
 
   tags = {
-    Name    = "${var.org}-${var.project}-${var.env}-${var.region}-amg"
+    Name    = "amg-${var.org}-${var.project}-${var.env}-${var.region}"
     Purpose = "Allow Amazon Managed Grafana to access what it needs to access"
   }
 }
@@ -32,11 +32,11 @@ data "aws_iam_policy_document" "amg_policy" {
 }
 
 resource "aws_iam_policy" "amg_policy" {
-  name   = "${var.org}-${var.project}-${var.env}-${var.region}-amg-policy"
+  name   = "amg-policy-${var.org}-${var.project}-${var.env}-${var.region}"
   policy = data.aws_iam_policy_document.amg_policy.json
 
   tags = {
-    Name    = "${var.org}-${var.project}-${var.env}-${var.region}-amg-policy"
+    Name    = "amg-policy-${var.org}-${var.project}-${var.env}-${var.region}"
     Purpose = "Allow Amazon Managed Grafana to assume data source roles in app accounts"
   }
 }
@@ -65,8 +65,7 @@ resource "aws_grafana_workspace" "this" {
 
 resource "aws_grafana_workspace_service_account" "sa" {
   region       = var.region
-  name         = "${var.org}-${var.project}-${var.env}-sa"
+  name         = "sa-${var.org}-${var.project}-${var.env}-${var.region}"
   grafana_role = "ADMIN"
   workspace_id = aws_grafana_workspace.this.id
 }
-
