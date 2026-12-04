@@ -12,11 +12,11 @@ data "aws_iam_policy_document" "datasrc_exec_role_trust_policy" {
 }
 
 resource "aws_iam_role" "datasrc_exec_role" {
-  name               = "${var.org}-${var.project}-${var.env}-${var.region}-datasrc-exec-role"
+  name               = "datasrc-exec-role-${var.org}-${var.project}-${var.env}-${var.region}"
   assume_role_policy = data.aws_iam_policy_document.datasrc_exec_role_trust_policy.json
 
   tags = {
-    Name    = "${var.org}-${var.project}-${var.env}-${var.region}-datasrc-exec-role"
+    Name    = "datasrc-exec-role-${var.org}-${var.project}-${var.env}-${var.region}"
     Purpose = "Allow the datasrc Lambda function to access the necessary AWS resources"
   }
 }
@@ -50,11 +50,11 @@ data "aws_iam_policy_document" "datasrc_exec_role_policy" {
 }
 
 resource "aws_iam_policy" "datasrc_exec_role_policy" {
-  name   = "${var.org}-${var.project}-${var.env}-${var.region}-datasrc-exec-role-policy"
+  name   = "datasrc-exec-role-policy-${var.org}-${var.project}-${var.env}-${var.region}"
   policy = data.aws_iam_policy_document.datasrc_exec_role_policy.json
 
   tags = {
-    Name    = "${var.org}-${var.project}-${var.env}-${var.region}-datasrc-exec-role-policy"
+    Name    = "datasrc-exec-role-policy-${var.org}-${var.project}-${var.env}-${var.region}"
     Purpose = "Allow the datasrc Lambda function to access the necessary AWS resources"
   }
 }
@@ -92,7 +92,7 @@ resource "aws_lambda_function" "datasrc" {
   # checkov:skip=CKV_AWS_116:DLQ will be implemented later
   # checkov:skip=CKV_AWS_117:This function does not need VPC access
 
-  function_name    = "${var.org}-${var.project}-${var.env}-amg-datasrc"
+  function_name    = "datasrc-${var.org}-${var.project}-${var.env}-${var.region}"
   description      = "Lambda function to manage data sources in Amazon Managed Grafana"
   role             = aws_iam_role.datasrc_exec_role.arn
   handler          = "datasrc.lambda_handler"
@@ -119,7 +119,7 @@ resource "aws_lambda_function" "datasrc" {
   }
 
   tags = {
-    Name    = "${var.org}-${var.project}-${var.env}-amg-datasrc"
+    Name    = "datasrc-${var.org}-${var.project}-${var.env}-${var.region}"
     Purpose = "Lambda function to manage data sources in Amazon Managed Grafana"
   }
 }

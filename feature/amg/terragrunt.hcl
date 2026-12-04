@@ -5,6 +5,7 @@
 #     values.account_type: Type of AWS account, either "common" or "app"
 #     values.realm: Either `nonprod` or `prod`
 #     values.env: Name of the environment, eg: `dev`, `stg`, `prd`
+#     values.region: Region where this feature is deployed into
 #     values.logs_retention_days: Number of days to retain logs for the `datasrc` Lambda function
 #     values.data_source_account_ids: List of IDs of the AWS accounts that are allowed to create data sources in Amazon Grafana
 #
@@ -17,8 +18,7 @@ include "global" {
 locals {
   unit_name = "feature-amg"
   enabled   = try(values.enabled, false)
-  region    = include.global.locals.region
-  tf_bucket = "${include.global.locals.tf_bucket_prefix}-${values.account_type}-${values.realm}-${local.region}-tf"
+  tf_bucket = "${include.global.locals.tf_bucket_prefix}-${values.account_type}-${values.realm}-${values.env}-${values.region}-tf"
 }
 
 exclude {
@@ -33,8 +33,8 @@ generate "backend" {
     terraform {
       backend "s3" {
         bucket       = "${local.tf_bucket}"
-        key          = "${values.env}/${local.unit_name}/tofu.tfstate"
-        region       = "${local.region}"
+        key          = "${local.unit_name}/tofu.tfstate"
+        region       = "${values.region}"
         encrypt      = true
         use_lockfile = true
       }
@@ -50,7 +50,7 @@ inputs = {
   feature_version         = values.version
   org                     = include.global.locals.org
   project                 = include.global.locals.project
-  region                  = local.region
+  region                  = values.region
   env                     = values.env
   logs_retention_days     = values.logs_retention_days
   data_source_account_ids = values.data_source_account_ids
