@@ -25,10 +25,10 @@ features:
       egress_subnets: [10.252.9.16/28, 10.252.10.16/28]
     enable_flow_logs: false
 
- amg:
-   enabled: true
-   version: feat-amg-mr
-   logs_retention_days: 7
+  amg:
+    enabled: true
+    version: feat-amg-mr
+    logs_retention_days: 7
 
 #  codeartifact:
 #    enabled: true
