@@ -13,10 +13,10 @@ SHELL := /bin/bash
 
 CHECKOV ?= 1
 CHECKOV_QUIET ?= 1
-MODULES := bootstrap ecs-cluster
+MODULES := bootstrap ecs-cluster amg
 FEATURES := networking amg amp ecs-plf codeartifact ecr
 BOOTSTRAPS := all
-ENVS := common-nonprod common-proddev
+ENVS := cnp
 ACTION ?= apply
 
 # Feature name only (e.g. grafana, networking, amg) — not the full stack path
