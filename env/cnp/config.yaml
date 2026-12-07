@@ -27,7 +27,7 @@ features:
 
   amg:
     enabled: true
-    version: feat-amg-mr
+    version: feature-amg-v1.1.0
     logs_retention_days: 7
 
 #  codeartifact:
