@@ -57,7 +57,7 @@ module "key" {
       principals = [
         {
           type        = "AWS"
-          identifiers = ["arn:aws:iam::${local.account_id}:role/tf-role-${var.region}"]
+          identifiers = ["arn:aws:iam::${local.account_id}:role/tf-role-${var.org}-${var.project}"]
         }
       ]
       resources = ["*"]
