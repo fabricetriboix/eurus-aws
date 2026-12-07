@@ -18,6 +18,16 @@ variable "region" {
   type        = string
 }
 
+variable "realm" {
+  description = "Name of the realm"
+  type        = string
+}
+
+variable "account_type" {
+  description = "Type of the account"
+  type        = string
+}
+
 variable "env" {
   description = "Name of the environment this Amazon Managed Grafana workspace will be deployed to (eg: dev, stg, prd)"
   type        = string

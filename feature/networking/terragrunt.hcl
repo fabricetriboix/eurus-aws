@@ -5,7 +5,7 @@
 #     values.account_type: Type of AWS account, either "common" or "app"
 #     values.realm: Either `nonprod` or `prod`
 #     values.env: Name of the environment, eg: `dev`, `stg`, `prd`
-#     values.region: Region where this feature is deployed
+#     values.region: Region where this feature is deployed into
 #     values.cidr: CIDR for the VPC
 #     values.secondary_cidrs: List of secondary CIDRs, if any
 #     values.enable_dhcp_options: Boolean
