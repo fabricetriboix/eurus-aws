@@ -57,7 +57,7 @@ unit "amg" {
     account_type            = local.config.account_type
     realm                   = local.config.realm
     env                     = local.config.env
-    region                   = local.regions[count.index]
+    region                  = local.regions[count.index]
     logs_retention_days     = try(local.config.features.amg.logs_retention_days, 10)
     data_source_account_ids = compact([
       for id in split(",", get_env("APP_NONPROD_ACCOUNT_IDS", "")) : trimspace(id)
@@ -65,26 +65,32 @@ unit "amg" {
   }
 }
 
-#unit "codeartifact" {
-#  # checkov:skip=CKV_TF_1,CKV_TF_2:False positives
-#  # Version tags (feature-FEATURENAME-vX.Y.Z) use git subtrees (no path); branches need the feature path.
-#  source = "git::https://github.com/fabricetriboix/eurus-aws.git//${can(regex("^feature-.+-v[0-9]+\\.[0-9]+\\.[0-9]+$", local.config.features.codeartifact.version)) ? "" : "feature/codeartifact"}?ref=${local.config.features.codeartifact.version}"
-#
-#  path = "feature-codeartifact"
-#
-#  values = {
-#    enabled                     = local.config.features.codeartifact.enabled
-#    version                     = local.config.features.codeartifact.version
-#    account_type                = local.config.account_type
-#    realm                       = local.config.realm
-#    env                         = local.config.env
-#    public_repositories         = try(local.config.features.codeartifact.public_repositories, [])
-#    internal_formats            = try(local.config.features.codeartifact.internal_formats, [])
-#    internal_packages_namespace = try(local.config.features.codeartifact.internal_packages_namespace, null)
-#    internal_maven_namespace    = try(local.config.features.codeartifact.internal_maven_namespace, null)
-#  }
-#}
-#
+unit "codeartifact" {
+  expansion {
+    count = length(local.regions)
+  }
+  enabled = !contains(local.config.skip_regions, count.index)
+
+  # checkov:skip=CKV_TF_1,CKV_TF_2:False positives
+  # Version tags (feature-FEATURENAME-vX.Y.Z) use git subtrees (no path); branches need the feature path.
+  source = "git::https://github.com/fabricetriboix/eurus-aws.git//${can(regex("^feature-.+-v[0-9]+\\.[0-9]+\\.[0-9]+$", local.config.features.codeartifact.version)) ? "" : "feature/codeartifact"}?ref=${local.config.features.codeartifact.version}"
+
+  path = "feature-codeartifact"
+
+  values = {
+    enabled                     = local.config.features.codeartifact.enabled
+    version                     = local.config.features.codeartifact.version
+    account_type                = local.config.account_type
+    realm                       = local.config.realm
+    env                         = local.config.env
+    region                      = local.regions[count.index]
+    public_repositories         = try(local.config.features.codeartifact.public_repositories, [])
+    internal_formats            = try(local.config.features.codeartifact.internal_formats, [])
+    internal_packages_namespace = try(local.config.features.codeartifact.internal_packages_namespace, null)
+    internal_maven_namespace    = try(local.config.features.codeartifact.internal_maven_namespace, null)
+  }
+}
+
 #unit "ecr" {
 #  # checkov:skip=CKV_TF_1,CKV_TF_2:False positives
 #  # Version tags (feature-FEATURENAME-vX.Y.Z) use git subtrees (no path); branches need the feature path.

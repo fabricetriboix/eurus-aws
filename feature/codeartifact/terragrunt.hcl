@@ -19,8 +19,8 @@ include "global" {
 locals {
   unit_name = "feature-codeartifact"
   enabled   = try(values.enabled, false)
-  region    = include.global.locals.region
-  tf_bucket = "${include.global.locals.tf_bucket_prefix}-${values.account_type}-${values.realm}-${values.env}-${local.region}-tf"
+  region    = values.region
+  tf_bucket = "${include.global.locals.tf_bucket_prefix}-${values.account_type}-${values.realm}-${values.env}-${values.region}-tf"
 
   # All `non-prod` accounts must be able to pull from CodeArtifact, but `prod` accounts should not because `prod` accounts don't build anything
   codeartifact_read_account_ids = compact(concat([
