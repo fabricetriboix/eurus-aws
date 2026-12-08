@@ -32,7 +32,7 @@ features:
 
   codeartifact:
     enabled: true
-    version: feat-codeartifact-mr
+    version: feature-codeartifact-v2.0.0
     public_repositories: ["npmjs", "pypi"]
     internal_formats: ["pypi"]
 
