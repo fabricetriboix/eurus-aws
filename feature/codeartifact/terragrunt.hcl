@@ -5,6 +5,7 @@
 #     values.account_type: Type of AWS account, either "common" or "app"
 #     values.realm: Either `nonprod` or `prod`
 #     values.env: Name of the environment, eg: `dev`, `stg`, `prd`
+#     values.region: Region where this feature is deployed into
 #     values.public_repositories: List of public repositories, eg: ["npmjs", "pypi", "nuget-org", "maven-central", "maven-googleandroid", "maven-gradleplugins", "maven-commonsware", "maven-clojars", "ruby-gems-org", "crates-io"]
 #     values.internal_formats: List of AWS CodeArtifact formats to manage internally, eg: ["npm", "pypi", "maven", "nuget", "generic", "ruby", "swift", "cargo"]
 #     values.internal_packages_namespace: Namespace (or package name prefix) for internal packages (optional)
@@ -18,8 +19,8 @@ include "global" {
 locals {
   unit_name = "feature-codeartifact"
   enabled   = try(values.enabled, false)
-  region    = include.global.locals.region
-  tf_bucket = "${include.global.locals.tf_bucket_prefix}-${values.account_type}-${values.realm}-${local.region}-tf"
+  region    = values.region
+  tf_bucket = "${include.global.locals.tf_bucket_prefix}-${values.account_type}-${values.realm}-${values.env}-${values.region}-tf"
 
   # All `non-prod` accounts must be able to pull from CodeArtifact, but `prod` accounts should not because `prod` accounts don't build anything
   codeartifact_read_account_ids = compact(concat([
@@ -41,8 +42,8 @@ generate "backend" {
     terraform {
       backend "s3" {
         bucket       = "${local.tf_bucket}"
-        key          = "${values.env}/${local.unit_name}/tofu.tfstate"
-        region       = "${local.region}"
+        key          = "${local.unit_name}/tofu.tfstate"
+        region       = "${values.region}"
         encrypt      = true
         use_lockfile = true
       }
@@ -58,8 +59,9 @@ inputs = {
   feature_version             = values.version
   org                         = include.global.locals.org
   project                     = include.global.locals.project
-  region                      = local.region
+  region                      = values.region
   realm                       = values.realm
+  account_type                = values.account_type
   env                         = values.env
   public_repositories         = try(values.public_repositories, [])
   internal_formats            = try(values.internal_formats, [])

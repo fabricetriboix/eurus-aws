@@ -28,6 +28,11 @@ variable "realm" {
   }
 }
 
+variable "account_type" {
+  description = "Type of the account"
+  type        = string
+}
+
 variable "env" {
   description = "Name of the environment this CodeArtifact domain will be configured for (eg: dev, stg, prd)"
   type        = string
