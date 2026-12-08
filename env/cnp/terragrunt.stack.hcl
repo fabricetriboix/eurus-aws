@@ -75,7 +75,7 @@ unit "codeartifact" {
   # Version tags (feature-FEATURENAME-vX.Y.Z) use git subtrees (no path); branches need the feature path.
   source = "git::https://github.com/fabricetriboix/eurus-aws.git//${can(regex("^feature-.+-v[0-9]+\\.[0-9]+\\.[0-9]+$", local.config.features.codeartifact.version)) ? "" : "feature/codeartifact"}?ref=${local.config.features.codeartifact.version}"
 
-  path = "feature-codeartifact"
+  path = "feature-codeartifact-${count.index}"
 
   values = {
     enabled                     = local.config.features.codeartifact.enabled
