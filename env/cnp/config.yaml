@@ -30,12 +30,12 @@ features:
     version: feature-amg-v1.1.0
     logs_retention_days: 7
 
-#  codeartifact:
-#    enabled: true
-#    version: feature-codeartifact-v1.0.0
-#    public_repositories: ["npmjs", "pypi"]
-#    internal_formats: ["pypi"]
-#
+  codeartifact:
+    enabled: true
+    version: feat-codeartifact-mr
+    public_repositories: ["npmjs", "pypi"]
+    internal_formats: ["pypi"]
+
 #  ecr:
 #    enabled: true
 #    version: feature-ecr-v1.0.2
