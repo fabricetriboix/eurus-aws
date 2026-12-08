@@ -16,7 +16,6 @@ include "global" {
 locals {
   unit_name = "feature-ecr"
   enabled   = try(values.enabled, false)
-  region    = values.region
   tf_bucket = "${include.global.locals.tf_bucket_prefix}-${values.account_type}-${values.realm}-${values.env}-${values.region}-tf"
 
   # Both the `prod` and `nonprod` ECRs only allow images from the `common-nonprod` accounts to be pushed to them.
