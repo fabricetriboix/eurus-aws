@@ -36,7 +36,7 @@ features:
     public_repositories: ["npmjs", "pypi"]
     internal_formats: ["pypi"]
 
-#  ecr:
-#    enabled: true
-#    version: feature-ecr-v1.0.2
-#    retention_in_days: 90
+  ecr:
+    enabled: true
+    version: feat-ecr-mr
+    retention_in_days: 90
