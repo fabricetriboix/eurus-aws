@@ -150,20 +150,22 @@ resource "aws_ecr_repository_creation_template" "template" {
   }
 }
 
-resource "aws_ecr_replication_configuration" "replication" {
+resource "awscc_ecr_replication_configuration" "replication" {
   count = length(var.replication_regions) > 0 ? 1 : 0
 
-  region = var.region
-
-  replication_configuration {
-    rule {
-      dynamic "destination" {
-        for_each = var.replication_regions
-        content {
-          region      = destination.value
-          registry_id = local.account_id
+  replication_configuration = {
+    rules = [
+      {
+        destinations = [
+          for region in var.replication_regions : {
+            region      = region
+            registry_id = local.account_id
+          }
+        ]
+        delete_replication = {
+          enabled = true
         }
       }
-    }
+    ]
   }
 }
