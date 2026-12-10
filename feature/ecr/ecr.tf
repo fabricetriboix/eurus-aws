@@ -134,7 +134,7 @@ data "aws_iam_policy_document" "template_repository_policy" {
 resource "aws_ecr_repository_creation_template" "template" {
   region               = var.region
   prefix               = "ROOT"
-  applied_for          = ["CREATE_ON_PUSH"]
+  applied_for          = ["CREATE_ON_PUSH", "REPLICATION"]
   custom_role_arn      = aws_iam_role.role_for_template.arn
   image_tag_mutability = "IMMUTABLE"
   lifecycle_policy     = var.retention_in_days > 0 ? data.aws_ecr_lifecycle_policy_document.retention[0].json : null
@@ -147,5 +147,23 @@ resource "aws_ecr_repository_creation_template" "template" {
   encryption_configuration {
     encryption_type = "KMS"
     kms_key         = module.key.key_arn
+  }
+}
+
+resource "aws_ecr_replication_configuration" "replication" {
+  count = length(var.replication_regions) > 0 ? 1 : 0
+
+  region = var.region
+
+  replication_configuration {
+    rule {
+      dynamic "destination" {
+        for_each = var.replication_regions
+        content {
+          region      = destination.value
+          registry_id = local.account_id
+        }
+      }
+    }
   }
 }
