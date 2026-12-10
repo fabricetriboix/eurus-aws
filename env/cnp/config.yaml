@@ -38,5 +38,6 @@ features:
 
   ecr:
     enabled: true
-    version: feature-ecr-v2.0.0
+    version: fix-ecr-replicate-delete
+    #version: feature-ecr-v2.0.0
     retention_in_days: 90
