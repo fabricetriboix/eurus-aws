@@ -7,6 +7,7 @@
 #     values.env: Name of the environment, eg: `dev`, `stg`, `prd`
 #     values.region: Region where this feature is deployed into
 #     values.retention_in_days: How many days to keep the images; set to 0 to keep indefinitely
+#     values.replication_regions: List of regions where to replicate images
 
 include "global" {
   path   = find_in_parent_folders("global.hcl")
@@ -67,14 +68,15 @@ terraform {
 }
 
 inputs = {
-  feature_version    = values.version
-  org                = include.global.locals.org
-  project            = include.global.locals.project
-  region             = values.region
-  realm              = values.realm
-  account_type       = values.account_type
-  env                = values.env
-  source_account_ids = local.source_account_ids
-  pull_account_ids   = local.pull_account_ids
-  retention_in_days  = values.retention_in_days
+  feature_version     = values.version
+  org                 = include.global.locals.org
+  project             = include.global.locals.project
+  region              = values.region
+  realm               = values.realm
+  account_type        = values.account_type
+  env                 = values.env
+  source_account_ids  = local.source_account_ids
+  pull_account_ids    = local.pull_account_ids
+  retention_in_days   = values.retention_in_days
+  replication_regions = values.replication_regions
 }
