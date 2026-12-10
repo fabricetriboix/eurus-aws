@@ -104,12 +104,13 @@ unit "ecr" {
   path = "feature-ecr-${count.index}"
 
   values = {
-    enabled                 = local.config.features.ecr.enabled
-    version                 = local.config.features.ecr.version
-    account_type            = local.config.account_type
-    realm                   = local.config.realm
-    env                     = local.config.env
-    region                  = local.regions[count.index]
-    retention_in_days       = try(local.config.features.ecr.retention_in_days, 90)
+    enabled             = local.config.features.ecr.enabled
+    version             = local.config.features.ecr.version
+    account_type        = local.config.account_type
+    realm               = local.config.realm
+    env                 = local.config.env
+    region              = local.regions[count.index]
+    retention_in_days   = try(local.config.features.ecr.retention_in_days, 90)
+    replication_regions = [for i, r in local.regions : r if i != count.index]
   }
 }

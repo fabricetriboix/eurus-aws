@@ -69,3 +69,9 @@ variable "retention_in_days" {
     error_message = "The `retention_in_days` variable must be set and must be greater than or equal to 0."
   }
 }
+
+variable "replication_regions" {
+  description = "List of regions to replicate the ECR registry to"
+  type        = list(string)
+  default     = []
+}
