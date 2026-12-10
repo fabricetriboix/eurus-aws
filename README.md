@@ -80,4 +80,7 @@ Must exists prior:
 
 Here are links to documentations with more details:
   - [How to use](docs/HowToUse.md)
-  - [Mini Architectural Decisions Records](docs/Mini ADRs.md)
+  - [ADR for networking](docs/ADR networking.md)
+  - [ADR for the build system](docs/ADR build system.md)
+  - [ADR for observability and alerting](docs/ADR observability and alerting.md)
+  - [ADR for tenant segregation and onboarding](docs/ADR tenant segregation and onboarding.md)
