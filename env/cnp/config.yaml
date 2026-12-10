@@ -38,5 +38,5 @@ features:
 
   ecr:
     enabled: true
-    version: feat-ecr-mr
+    version: feature-ecr-v2.0.0
     retention_in_days: 90
