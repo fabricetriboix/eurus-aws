@@ -56,10 +56,11 @@ operations):
 Create environments in GitHub for each environment, plus a `bootstrap`
 environment (which is used only for bootstrap CI). Example for this
 project:
-  - common-nonprod
-  - common-prod
+  - cnp
+  - cp
   - dev
-  - prod
+  - stg
+  - prd
   - bootstrap
 
 For each environment, add an `AWS_ACCOUNT_ID` variable which holds the
