@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: "Environment to deploy; eg: `cnp`"
+        description: "Environment to deploy"
         required: true
         type: choice
         options:
@@ -17,7 +17,7 @@ on:
         - stg
         - prd
       action:
-        description: "Action to run; must be either `apply` or `destroy`"
+        description: "Action to run"
         required: true
         type: choice
         default: apply
