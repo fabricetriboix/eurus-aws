@@ -1,0 +1,38 @@
+account_type: common
+realm: prod
+env: cp
+
+# If one region becomes unavailable, add its index in `skip_regions`. The index
+# in question is the one from [global.hcl](../../global.hcl). For example, if
+# the primary region goes down:
+#
+#     skip_regions: [0]
+#
+skip_regions: []
+
+features:
+  networking:
+    enabled: true
+    version: feature-networking-v2.1.0
+    region_cfgs:
+    - cidr: 10.111.0.0/16
+      secondary_cidrs: [10.251.0.0/16]
+      platform_subnets: [10.111.1.0/24, 10.111.2.0/24]
+      egress_subnets: [10.251.19.16/28, 10.251.20.16/28]
+    - cidr: 10.112.0.0/16
+      secondary_cidrs: [10.252.0.0/16]
+      platform_subnets: [10.112.1.0/24, 10.112.2.0/24]
+      egress_subnets: [10.252.19.16/28, 10.252.20.16/28]
+    enable_flow_logs: true
+    flow_logs_retention_days: 7
+
+  amg:
+    enabled: true
+    version: feature-amg-v1.1.1
+    logs_retention_days: 7
+
+  ecr:
+    enabled: true
+    version: feature-ecr-v2.0.1
+    # Keep images forever
+    retention_in_days: 0
