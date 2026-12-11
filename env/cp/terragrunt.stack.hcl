@@ -75,7 +75,7 @@ unit "ecr" {
   # Version tags (feature-FEATURENAME-vX.Y.Z) use git subtrees (no path); branches need the feature path.
   source = "git::https://github.com/fabricetriboix/eurus-aws.git//${can(regex("^feature-.+-v[0-9]+\\.[0-9]+\\.[0-9]+$", local.config.features.ecr.version)) ? "" : "feature/ecr"}?ref=${local.config.features.ecr.version}"
 
-  path = "feature-ecr"
+  path = "feature-ecr-${count.index}"
 
   values = {
     enabled             = local.config.features.ecr.enabled
