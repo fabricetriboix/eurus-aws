@@ -26,7 +26,7 @@ data "aws_iam_policy_document" "amg_policy" {
     actions = ["sts:AssumeRole"]
 
     resources = [
-      for id in var.data_source_account_ids : "arn:aws:iam::${id}:role/${var.org}-${var.project}-*-${var.region}-amp-datasrc"
+      for id in var.data_source_account_ids : "arn:aws:iam::${id}:role/amp-datasrc-${var.org}-${var.project}-*-${var.region}"
     ]
   }
 }
