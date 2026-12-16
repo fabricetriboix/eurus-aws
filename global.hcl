@@ -3,6 +3,9 @@ locals {
   org     = get_env("ORG")
   project = get_env("PROJECT")
 
+  # DOWN_REGION can be either "0" or "1"; "-1" means no region is down
+  down_region = tonumber(get_env("DOWN_REGION", "-1"))
+
   tf_bucket_prefix = "${local.org}-${local.project}"
 
   # The name of the buckets that contains the OpenTofu state files is formed
