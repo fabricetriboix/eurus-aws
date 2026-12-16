@@ -27,6 +27,6 @@ features:
 
   amp:
     enabled: true
-    version: feat-amp-mr
+    version: feature-amp-v2.0.0
     logs_retention_days: 7
     common_account_env: cnp
