@@ -4,7 +4,7 @@ module "key" {
 
   description             = "Key to encrypt Amazon Managed Prometheus data"
   region                  = var.region
-  aliases                 = ["amp"]
+  aliases                 = [local.kms_alias]
   deletion_window_in_days = 7
   rotation_period_in_days = 90
 
@@ -81,7 +81,7 @@ module "key" {
   ]
 
   tags = {
-    Name    = "alias/amp",
+    Name    = "alias/${local.kms_alias}",
     Purpose = "Encrypt Amazon Managed Prometheus data"
   }
 }

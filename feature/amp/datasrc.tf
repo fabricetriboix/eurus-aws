@@ -5,17 +5,17 @@ data "aws_iam_policy_document" "amp_datasrc_assume_role_policy" {
     actions = ["sts:AssumeRole"]
     principals {
       type        = "AWS"
-      identifiers = ["arn:aws:iam::${var.common_account_id}:role/${var.org}-${var.project}-${var.common_account_env}-${var.region}-amg"]
+      identifiers = ["arn:aws:iam::${var.common_account_id}:role/amg-${var.org}-${var.project}-${var.common_account_env}-${var.region}"]
     }
   }
 }
 
 resource "aws_iam_role" "amp_datasrc" {
-  name               = "${var.org}-${var.project}-${var.env}-${var.region}-amp-datasrc"
+  name               = "amp-datasrc-${var.org}-${var.project}-${var.env}-${var.region}"
   assume_role_policy = data.aws_iam_policy_document.amp_datasrc_assume_role_policy.json
 
   tags = {
-    Name    = "${var.org}-${var.project}-${var.env}-${var.region}-amp-datasrc"
+    Name    = "amp-datasrc-${var.org}-${var.project}-${var.env}-${var.region}"
     Purpose = "Role assumed by Amazon Managed Grafana to query this AMP workspace"
   }
 }
@@ -36,11 +36,11 @@ data "aws_iam_policy_document" "amp_datasrc_policy" {
 }
 
 resource "aws_iam_policy" "amp_datasrc_policy" {
-  name   = "${var.org}-${var.project}-${var.env}-${var.region}-amp-datasrc-policy"
+  name   = "amp-datasrc-policy-${var.org}-${var.project}-${var.env}-${var.region}"
   policy = data.aws_iam_policy_document.amp_datasrc_policy.json
 
   tags = {
-    Name    = "${var.org}-${var.project}-${var.env}-${var.region}-amp-datasrc-policy"
+    Name    = "amp-datasrc-policy-${var.org}-${var.project}-${var.env}-${var.region}"
     Purpose = "Allow Amazon Managed Grafana to query this AMP workspace"
   }
 }
@@ -51,13 +51,13 @@ resource "aws_iam_role_policy_attachment" "amp_datasrc_policy_attachment" {
 }
 
 resource "aws_lambda_invocation" "amg_datasrc" {
-  function_name   = "arn:aws:lambda:${var.region}:${var.common_account_id}:function:${var.org}-${var.project}-${var.common_account_env}-amg-datasrc"
+  function_name   = "arn:aws:lambda:${var.region}:${var.common_account_id}:function:datasrc-${var.org}-${var.project}-${var.common_account_env}-${var.region}"
   qualifier       = "live"
   lifecycle_scope = "CRUD"
   region          = var.region
 
   input = jsonencode({
-    name = "amp-${var.env}"
+    name = "amp-${var.env}-${var.region}"
     type = "grafana-amazonprometheus-datasource"
     url  = aws_prometheus_workspace.this.prometheus_endpoint
     role = aws_iam_role.amp_datasrc.arn

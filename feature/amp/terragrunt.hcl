@@ -5,6 +5,7 @@
 #     values.account_type: Type of AWS account, either "common" or "app"
 #     values.realm: Either `nonprod` or `prod`
 #     values.env: Name of the environment, eg: `dev`, `stg`, `prd`
+#     values.region: Region where this feature is deployed into
 #     values.logs_retention_days: How many days to keep AMP logs
 #     values.common_account_id: ID of the common account associated with this account
 #     values.common_account_env: Environment of the common account associated with this account
@@ -18,8 +19,7 @@ include "global" {
 locals {
   unit_name = "feature-amp"
   enabled   = try(values.enabled, false)
-  region    = include.global.locals.region
-  tf_bucket = "${include.global.locals.tf_bucket_prefix}-${values.account_type}-${values.realm}-${local.region}-tf"
+  tf_bucket = "${include.global.locals.tf_bucket_prefix}-${values.account_type}-${values.realm}-${values.env}-${values.region}-tf"
 }
 
 exclude {
@@ -34,8 +34,8 @@ generate "backend" {
     terraform {
       backend "s3" {
         bucket       = "${local.tf_bucket}"
-        key          = "${values.env}/${local.unit_name}/tofu.tfstate"
-        region       = "${local.region}"
+        key          = "${local.unit_name}/tofu.tfstate"
+        region       = "${values.region}"
         encrypt      = true
         use_lockfile = true
       }
@@ -51,7 +51,9 @@ inputs = {
   feature_version     = values.version
   org                 = include.global.locals.org
   project             = include.global.locals.project
-  region              = local.region
+  region              = values.region
+  realm               = values.realm
+  account_type        = values.account_type
   env                 = values.env
   logs_retention_days = values.logs_retention_days
   common_account_id   = values.common_account_id
