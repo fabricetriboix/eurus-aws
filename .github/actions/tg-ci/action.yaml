@@ -17,6 +17,10 @@ inputs:
   aws-region2:
     description: "Secondary AWS region"
     required: true
+  down-region:
+    description: "Index of the region that is down. Must be either `0` or `1`. Only set if a region is actually down."
+    required: false
+    default: "-1"
   sts-region:
     description: "AWS region to use to connect to STS"
     required: true
@@ -83,6 +87,7 @@ runs:
     env:
       AWS_REGION1: ${{ inputs.aws-region1 }}
       AWS_REGION2: ${{ inputs.aws-region2 }}
+      DOWN_REGION: ${{ inputs.down-region }}
       ORG: ${{ inputs.org }}
       PROJECT: ${{ inputs.project }}
       TF_PLUGIN_CACHE_DIR: /tmp/tf-cache
