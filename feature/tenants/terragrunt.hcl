@@ -5,7 +5,8 @@
 #     values.account_type: Type of AWS account, either "common" or "app"
 #     values.realm: Either `nonprod` or `prod`
 #     values.env: Name of the environment, eg: `dev`, `stg`, `prd`
-#     values.repo: URL of the git repo where tenant config files are stored
+#     values.region: Region where this feature is deployed into
+#     values.tenants_dir: Local directory where to find the tenants' configuration files
 
 include "global" {
   path   = find_in_parent_folders("global.hcl")
@@ -15,8 +16,8 @@ include "global" {
 locals {
   unit_name = "feature-tenants"
   enabled   = try(values.enabled, true)
-  region    = include.global.locals.region
-  tf_bucket = "${include.global.locals.tf_bucket_prefix}-${values.account_type}-${values.realm}-${local.region}-tf"
+  region    = values.region
+  tf_bucket = "${include.global.locals.tf_bucket_prefix}-${values.account_type}-${values.realm}-${values.env}-${values.region}-tf"
 }
 
 exclude {
@@ -31,8 +32,8 @@ generate "backend" {
     terraform {
       backend "s3" {
         bucket       = "${local.tf_bucket}"
-        key          = "${values.env}/${local.unit_name}/tofu.tfstate"
-        region       = "${local.region}"
+        key          = "${local.unit_name}/tofu.tfstate"
+        region       = "${values.region}"
         encrypt      = true
         use_lockfile = true
       }
@@ -45,9 +46,12 @@ terraform {
 }
 
 inputs = {
-  feature_version                   = values.version
-  org                               = include.global.locals.org
-  project                           = include.global.locals.project
-  region                            = local.region
-  env                               = values.env
+  feature_version = values.version
+  org             = include.global.locals.org
+  project         = include.global.locals.project
+  region          = values.region
+  realm           = values.realm
+  account_type    = values.account_type
+  env             = values.env
+  tenants_dir     = values.tenants_dir
 }

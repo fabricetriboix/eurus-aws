@@ -2,10 +2,13 @@ locals {
   default_tags = {
     FeatureSource  = "feature/tenants"
     FeatureVersion = var.feature_version
-    Organization   = var.org
+    Organisation   = var.org
     Project        = var.project
     Region         = var.region
+    Realm          = var.realm
+    AccountType    = var.account_type
     Environment    = var.env
+    Tenant         = "plf"
     ManagedBy      = "OpenTofu"
   }
 }

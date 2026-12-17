@@ -1,3 +1,4 @@
-Prior to calling this feature, you must populate the `cfg` folder in
-this directory with YAML files. Each YAML file is the configuration of
-one tenant.
+Prior to calling this feature, you must populate the `tenants` folder
+at the top level of this project with one folder per tenant, each
+containing a `config.yaml` file which will be the configuration for
+that tenant.
