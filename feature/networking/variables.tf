@@ -14,17 +14,27 @@ variable "project" {
 }
 
 variable "region" {
-  description = "Region where to manage the VPC"
+  description = "Region where the VPC will be configured"
+  type        = string
+}
+
+variable "realm" {
+  description = "Name of the realm"
+  type        = string
+}
+
+variable "account_type" {
+  description = "Type of the account"
   type        = string
 }
 
 variable "env" {
-  description = "Name of the environment this VPC will be deployed to (eg: dev, stg, prd)"
+  description = "Name of the environment this module will be deployed to (eg: dev, stg, prd)"
   type        = string
 
   validation {
-    condition     = length(var.env) > 0 && length(var.env) <= 16
-    error_message = "The `env` variable must be set and must have at most 16 characters."
+    condition     = length(var.env) > 0 && length(var.env) <= 8
+    error_message = "The `env` variable must be set and must have at most 8 characters."
   }
 }
 
@@ -34,76 +44,71 @@ variable "cidr" {
 }
 
 variable "secondary_cidrs" {
-  description = "Secondary CIDRs for the VPC (typically allocated by the network team to allow access to on-prem services)"
+  description = "Secondary CIDRs for the VPC"
   type        = list(string)
-  default     = []
+  default     = null
 }
 
 variable "enable_dhcp_options" {
-  description = "Whether to enable DHCP options for the VPC"
+  description = "Enable DHCP options"
   type        = bool
   default     = false
 }
 
 variable "dhcp_options_domain_name" {
-  description = "Domain name for the DHCP options"
+  description = "Domain name for DHCP options"
   type        = string
   default     = null
 }
 
 variable "dhcp_options_domain_name_servers" {
-  description = "Domain name servers for the DHCP options"
+  description = "Domain name servers for DHCP options"
   type        = list(string)
   default     = null
 }
 
 variable "dhcp_options_ntp_servers" {
-  description = "NTP servers for the DHCP options"
+  description = "NTP servers for DHCP options"
   type        = list(string)
   default     = null
 }
 
 variable "dhcp_options_netbios_name_servers" {
-  description = "NetBIOS name servers for the DHCP options"
+  description = "NETBIOS name servers for DHCP options"
   type        = list(string)
   default     = null
 }
 
 variable "dhcp_options_netbios_node_type" {
-  description = "NetBIOS node type for the DHCP options"
+  description = "NETBIOS node type for DHCP options"
   type        = number
   default     = null
 }
 
-variable "availability_zones" {
-  description = "List of availability zones where to deploy the VPC"
-  type        = list(string)
-
-  validation {
-    condition     = length(var.availability_zones) > 1
-    error_message = "At least two availability zones must be listed."
-  }
-}
-
 variable "egress_subnets" {
-  description = "CIDRs for egress subnets (used to manage egress traffic). This list must have the same number of items as `availability_zones`, or be null if no egress is needed."
+  description = "Egress subnets for the VPC (optional, if set, must be the same length as the `platform_subnets` variable)"
   type        = list(string)
   default     = null
 }
 
 variable "platform_subnets" {
-  description = "CIDRs for platform subnets (used to deploy platform services). This list must have exactly the same number of items as `availability_zones`."
+  description = "Platform subnets for the VPC"
   type        = list(string)
+
+  validation {
+    condition     = length(var.platform_subnets) > 1
+    error_message = "You must define at least 2 `platform_subnets`."
+  }
 }
 
 variable "enable_flow_logs" {
-  description = "Whether to enable flow logs for the VPC"
+  description = "Enable flow logs"
   type        = bool
   default     = true
 }
 
 variable "flow_logs_retention_days" {
-  description = "Retention days for flow logs"
+  description = "How many days to keep flow logs file in S3"
   type        = number
   default     = 30
 }

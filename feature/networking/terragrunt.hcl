@@ -5,6 +5,7 @@
 #     values.account_type: Type of AWS account, either "common" or "app"
 #     values.realm: Either `nonprod` or `prod`
 #     values.env: Name of the environment, eg: `dev`, `stg`, `prd`
+#     values.region: Region where this feature is deployed into
 #     values.cidr: CIDR for the VPC
 #     values.secondary_cidrs: List of secondary CIDRs, if any
 #     values.enable_dhcp_options: Boolean
@@ -13,11 +14,13 @@
 #     values.dhcp_options_ntp_servers: List of NTP servers to configure via DHCP
 #     values.dhcp_options_netbios_name_servers: List of NETBIOS name servers
 #     values.dhcp_options_netbios_node_type: The NetBIOS node type (1, 2, 4, or 8)
-#     values.availability_zones: List of availability zones (minimum 2)
 #     values.egress_subnets: List of CIDRs for the egress subnets (if any)
 #     values.platform_subnets: List of CIDRs for the platform subnets
 #     values.enable_flow_logs: Boolean
-#     values.flow_logs_retention_days: How many days to retain the flow logs
+#     values.flow_logs_retention_days How many days to retain the flow logs
+#
+# NB: The lists of availability zones, egress subnets (if present) and platform
+#     subnets must be of equal length and in the same order.
 
 include "global" {
   path   = find_in_parent_folders("global.hcl")
@@ -27,8 +30,7 @@ include "global" {
 locals {
   unit_name = "feature-networking"
   enabled   = try(values.enabled, true)
-  region    = include.global.locals.region
-  tf_bucket = "${include.global.locals.tf_bucket_prefix}-${values.account_type}-${values.realm}-${local.region}-tf"
+  tf_bucket = "${include.global.locals.tf_bucket_prefix}-${values.account_type}-${values.realm}-${values.env}-${values.region}-tf"
 }
 
 exclude {
@@ -43,8 +45,8 @@ generate "backend" {
     terraform {
       backend "s3" {
         bucket       = "${local.tf_bucket}"
-        key          = "${values.env}/${local.unit_name}/tofu.tfstate"
-        region       = "${local.region}"
+        key          = "${local.unit_name}/tofu.tfstate"
+        region       = "${values.region}"
         encrypt      = true
         use_lockfile = true
       }
@@ -60,7 +62,9 @@ inputs = {
   feature_version                   = values.version
   org                               = include.global.locals.org
   project                           = include.global.locals.project
-  region                            = local.region
+  region                            = values.region
+  realm                             = values.realm
+  account_type                      = values.account_type
   env                               = values.env
   cidr                              = values.cidr
   secondary_cidrs                   = values.secondary_cidrs
@@ -70,7 +74,6 @@ inputs = {
   dhcp_options_ntp_servers          = values.dhcp_options_ntp_servers
   dhcp_options_netbios_name_servers = values.dhcp_options_netbios_name_servers
   dhcp_options_netbios_node_type    = values.dhcp_options_netbios_node_type
-  availability_zones                = values.availability_zones
   egress_subnets                    = values.egress_subnets
   platform_subnets                  = values.platform_subnets
   enable_flow_logs                  = values.enable_flow_logs

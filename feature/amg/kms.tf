@@ -4,7 +4,7 @@ module "key" {
 
   description             = "Key to encrypt Amazon Managed Grafana data"
   region                  = var.region
-  aliases                 = ["amg"]
+  aliases                 = [local.kms_alias]
   deletion_window_in_days = 7
   rotation_period_in_days = 90
 
@@ -48,7 +48,7 @@ module "key" {
       ]
     },
     {
-      sid = "AllowOpenTofuAccessKey"
+      sid = "AllowOpenTofuKeyAccess"
       actions = [
         "kms:DescribeKey",
         "kms:GenerateDataKey",
@@ -57,7 +57,7 @@ module "key" {
       principals = [
         {
           type        = "AWS"
-          identifiers = ["arn:aws:iam::${local.account_id}:role/tf-role-${var.region}"]
+          identifiers = ["arn:aws:iam::${local.account_id}:role/tf-role-${var.org}-${var.project}"]
         }
       ]
       resources = ["*"]
@@ -77,7 +77,7 @@ module "key" {
       principals = [
         {
           type        = "AWS"
-          identifiers = ["arn:aws:iam::${local.account_id}:role/tf-role-${var.region}"]
+          identifiers = ["arn:aws:iam::${local.account_id}:role/tf-role-${var.org}-${var.project}"]
         }
       ]
       resources = ["*"]
@@ -112,7 +112,7 @@ module "key" {
   ]
 
   tags = {
-    Name    = "alias/amg",
+    Name    = "alias/${local.kms_alias}",
     Purpose = "Encrypt Amazon Managed Grafana data"
   }
 }

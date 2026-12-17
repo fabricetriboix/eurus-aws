@@ -4,7 +4,7 @@ module "key" {
 
   description             = "Key to encrypt CodeArtifact data"
   region                  = var.region
-  aliases                 = ["codeartifact"]
+  aliases                 = [local.kms_alias]
   deletion_window_in_days = 7
   rotation_period_in_days = 90
 
@@ -50,7 +50,7 @@ module "key" {
   ]
 
   tags = {
-    Name    = "alias/codeartifact",
+    Name    = "alias/${local.kms_alias}",
     Purpose = "Encrypt CodeArtifact data"
   }
 }

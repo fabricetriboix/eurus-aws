@@ -18,6 +18,16 @@ variable "region" {
   type        = string
 }
 
+variable "realm" {
+  description = "Name of the realm this ECR registry will be configured for (eg: nonprod, prod)"
+  type        = string
+}
+
+variable "account_type" {
+  description = "Type of the account"
+  type        = string
+}
+
 variable "env" {
   description = "Name of the environment this ECR registry will be deployed to (eg: dev, stg, prd)"
   type        = string
@@ -58,4 +68,10 @@ variable "retention_in_days" {
     condition     = var.retention_in_days >= 0
     error_message = "The `retention_in_days` variable must be set and must be greater than or equal to 0."
   }
+}
+
+variable "replication_regions" {
+  description = "List of regions to replicate the ECR registry to"
+  type        = list(string)
+  default     = []
 }

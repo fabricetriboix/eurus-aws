@@ -14,11 +14,11 @@ module "ecr_bucket" {
   server_side_encryption_configuration = {
     rule = {
       apply_server_side_encryption_by_default = {
-        sse_algorithm            = "aws:kms"
-        kms_master_key_id        = "alias/${local.kms_alias}"
-        bucket_key_enabled       = true
-        blocked_encryption_types = ["SSE-C"]
+        sse_algorithm     = "aws:kms"
+        kms_master_key_id = "alias/${local.kms_alias}"
       }
+      bucket_key_enabled       = true
+      blocked_encryption_types = ["SSE-C"]
     }
   }
 

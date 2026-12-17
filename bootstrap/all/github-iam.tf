@@ -1,6 +1,7 @@
 data "aws_caller_identity" "current" {}
 
 locals {
+  # This is the management account
   account_id = data.aws_caller_identity.current.account_id
 }
 
@@ -28,39 +29,35 @@ data "aws_iam_policy_document" "github_actions_assume_role_policy" {
 }
 
 resource "aws_iam_role" "github_actions_role" {
-  name               = "github-actions-role"
+  name               = "github-actions-role-${var.org}-${var.project}"
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume_role_policy.json
 
   tags = {
-    Name    = "github-actions-role"
-    Purpose = "Allow GitHub workflows to assume this role to deploy OpenTofu"
+    Name    = "github-actions-role-${var.org}-${var.project}"
+    Purpose = "Allow GitHub workflows to assume this role to deploy OpenTofu configurations"
   }
 }
 
-data "aws_iam_policy_document" "assume_subaccount" {
-  for_each = var.accounts
-
+data "aws_iam_policy_document" "assume_subaccounts" {
   statement {
     actions = ["sts:AssumeRole"]
 
-    resources = ["arn:aws:iam::${each.value.id}:role/tf-role-${var.region}"]
+    resources = flatten([
+      for account in var.accounts : "arn:aws:iam::${account.id}:role/tf-role-${var.org}-${var.project}"
+    ])
   }
 }
 
-resource "aws_iam_policy" "assume_subaccount" {
-  for_each = var.accounts
-
-  name   = "tf-assume-subaccount-${each.key}-${var.region}"
-  policy = data.aws_iam_policy_document.assume_subaccount[each.key].json
+resource "aws_iam_policy" "assume_subaccounts" {
+  name   = "tf-assume-subaccount-${var.org}-${var.project}"
+  policy = data.aws_iam_policy_document.assume_subaccounts.json
 
   tags = {
-    Name = "tf-assume-subaccount-${each.key}-${var.region}"
+    Name = "tf-assume-subaccount-${var.org}-${var.project}"
   }
 }
 
 resource "aws_iam_role_policy_attachment" "github_actions_role_policy_attachment" {
-  for_each = var.accounts
-
   role       = aws_iam_role.github_actions_role.name
-  policy_arn = aws_iam_policy.assume_subaccount[each.key].arn
+  policy_arn = aws_iam_policy.assume_subaccounts.arn
 }

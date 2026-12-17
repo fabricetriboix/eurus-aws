@@ -38,16 +38,6 @@ variable "realm" {
   }
 }
 
-variable "account_id" {
-  description = "ID of the AWS account to bootstrap"
-  type        = string
-
-  validation {
-    condition     = length(var.account_id) > 1
-    error_message = "The `account_id` variable must be set."
-  }
-}
-
 variable "account_type" {
   description = "The account type of the AWS account to bootstrap (must be either `common` or `app`)"
   type        = string
@@ -58,12 +48,24 @@ variable "account_type" {
   }
 }
 
-variable "management_github_role_arn" {
-  description = "The ARN of the GitHub role in the management account"
+variable "account_name" {
+  description = "The name of the AWS account to bootstrap"
   type        = string
 
   validation {
-    condition     = length(var.management_github_role_arn) > 1
-    error_message = "The `management_github_role_arn` variable must be set."
+    condition     = length(var.account_name) > 1 && length(var.account_name) <= 8
+    error_message = "The `account_name` variable must be set and must have at most 8 characters."
   }
+}
+
+variable "create_tf_role" {
+  description = "Whether to create an IAM role for OpenTofu"
+  type        = bool
+  default     = true
+}
+
+variable "management_github_role_arn" {
+  description = "The ARN of the GitHub role in the management account; ignored if `create_tf_role` is set to `false`"
+  type        = string
+  default     = null
 }

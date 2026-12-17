@@ -11,11 +11,11 @@ data "aws_iam_policy_document" "amg_assume_role_policy" {
 }
 
 resource "aws_iam_role" "amg" {
-  name               = "${var.org}-${var.project}-${var.env}-${var.region}-amg"
+  name               = "amg-${var.org}-${var.project}-${var.env}-${var.region}"
   assume_role_policy = data.aws_iam_policy_document.amg_assume_role_policy.json
 
   tags = {
-    Name    = "${var.org}-${var.project}-${var.env}-${var.region}-amg"
+    Name    = "amg-${var.org}-${var.project}-${var.env}-${var.region}"
     Purpose = "Allow Amazon Managed Grafana to access what it needs to access"
   }
 }
@@ -26,17 +26,17 @@ data "aws_iam_policy_document" "amg_policy" {
     actions = ["sts:AssumeRole"]
 
     resources = [
-      for id in var.data_source_account_ids : "arn:aws:iam::${id}:role/${var.org}-${var.project}-*-${var.region}-amp-datasrc"
+      for id in var.data_source_account_ids : "arn:aws:iam::${id}:role/amp-datasrc-${var.org}-${var.project}-*-${var.region}"
     ]
   }
 }
 
 resource "aws_iam_policy" "amg_policy" {
-  name   = "${var.org}-${var.project}-${var.env}-${var.region}-amg-policy"
+  name   = "amg-policy-${var.org}-${var.project}-${var.env}-${var.region}"
   policy = data.aws_iam_policy_document.amg_policy.json
 
   tags = {
-    Name    = "${var.org}-${var.project}-${var.env}-${var.region}-amg-policy"
+    Name    = "amg-policy-${var.org}-${var.project}-${var.env}-${var.region}"
     Purpose = "Allow Amazon Managed Grafana to assume data source roles in app accounts"
   }
 }
@@ -55,7 +55,7 @@ resource "aws_grafana_workspace" "this" {
   kms_key_id               = module.key.key_arn
   role_arn                 = aws_iam_role.amg.arn
   data_sources             = ["CLOUDWATCH", "PROMETHEUS"]
-  grafana_version          = "12.4"
+  grafana_version          = "13.2"
 
   tags = {
     Name    = "${var.org}-${var.project}-${var.env}"
@@ -65,8 +65,7 @@ resource "aws_grafana_workspace" "this" {
 
 resource "aws_grafana_workspace_service_account" "sa" {
   region       = var.region
-  name         = "${var.org}-${var.project}-${var.env}-sa"
+  name         = "sa-${var.org}-${var.project}-${var.env}-${var.region}"
   grafana_role = "ADMIN"
   workspace_id = aws_grafana_workspace.this.id
 }
-
