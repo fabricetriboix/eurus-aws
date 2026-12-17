@@ -2,6 +2,7 @@
 # environment variables are set:
 #   - AWS_REGION1: Primary region where the platform is deployed
 #   - AWS_REGION2: Secondary region where the platform is deployed
+#   - DOWN_REGION: Optional. Region that is down. Must be either `1` or `2`. Only set if a region is actually down.
 #   - ORG: Organisation name, all lowercase, max 16 characters
 #   - PROJECT: Project name, all lowercase, max 16 characters
 #   - COMMON_NONPROD_ACCOUNT_IDS: Comma-separated list of the IDs of the AWS accounts of type `common` and realm `nonprod`
@@ -11,6 +12,7 @@
 
 SHELL := /bin/bash
 
+DOWN_REGION ?= 0
 CHECKOV ?= 1
 CHECKOV_QUIET ?= 1
 MODULES := bootstrap ecs-cluster amg

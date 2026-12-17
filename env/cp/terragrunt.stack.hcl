@@ -9,7 +9,7 @@ unit "networking" {
   expansion {
     count = length(local.regions)
   }
-  enabled = !contains(local.config.skip_regions, count.index)
+  enabled = local.global.locals.down_region != (count.index + 1)
 
   # checkov:skip=CKV_TF_1,CKV_TF_2:False positives
   # Version tags (feature-FEATURENAME-vX.Y.Z) use git subtrees (no path); branches need the feature path.
@@ -43,7 +43,7 @@ unit "amg" {
   expansion {
     count = length(local.regions)
   }
-  enabled = !contains(local.config.skip_regions, count.index)
+  enabled = local.global.locals.down_region != (count.index + 1)
 
   # checkov:skip=CKV_TF_1,CKV_TF_2:False positives
   # Version tags (feature-FEATURENAME-vX.Y.Z) use git subtrees (no path); branches need the feature path.
@@ -69,7 +69,7 @@ unit "ecr" {
   expansion {
     count = length(local.regions)
   }
-  enabled = !contains(local.config.skip_regions, count.index)
+  enabled = local.global.locals.down_region != (count.index + 1)
 
   # checkov:skip=CKV_TF_1,CKV_TF_2:False positives
   # Version tags (feature-FEATURENAME-vX.Y.Z) use git subtrees (no path); branches need the feature path.
