@@ -32,7 +32,7 @@ jobs:
       with:
         role-to-assume: arn:aws:iam::${{ vars.AWS_MANAGEMENT_ACCOUNT_ID }}:role/github-actions-role-${{ vars.ORG }}-${{ vars.PROJECT }}
         role-session-name: github-actions
-        aws-region: ${{ vars.ACTIVE_REGION || vars.AWS_REGION1 }}
+        aws-region: ${{ case(vars.DOWN_REGION == '1', vars.AWS_REGION2, vars.AWS_REGION1) }}
 
     - name: Run CD
       uses: ./.github/actions/tg-cd
@@ -42,8 +42,8 @@ jobs:
         role-arn: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/tf-role-${{ vars.ORG }}-${{ vars.PROJECT }}
         aws-region1: ${{ vars.AWS_REGION1 }}
         aws-region2: ${{ vars.AWS_REGION2 }}
-        down-region: ${{ vars.DOWN_REGION || '-1' }}
-        sts-region: ${{ vars.ACTIVE_REGION || vars.AWS_REGION1 }}
+        down-region: ${{ vars.DOWN_REGION || '0' }}
+        sts-region: ${{ case(vars.DOWN_REGION == '1', vars.AWS_REGION2, vars.AWS_REGION1) }}
         org: ${{ vars.ORG }}
         project: ${{ vars.PROJECT }}
         common-nonprod-account-ids: ${{ vars.COMMON_NONPROD_ACCOUNT_IDS }}

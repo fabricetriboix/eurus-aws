@@ -18,9 +18,9 @@ inputs:
     description: "Secondary AWS region"
     required: true
   down-region:
-    description: "Index of the region that is down. Must be either `0` or `1`. Only set if a region is actually down."
+    description: "Region that is down. Must be either `1` or `2`. Only set if a region is actually down."
     required: false
-    default: "-1"
+    default: "0"
   sts-region:
     description: "AWS region to use to connect to STS"
     required: true
