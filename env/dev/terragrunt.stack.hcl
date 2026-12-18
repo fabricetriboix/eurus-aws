@@ -65,3 +65,26 @@ unit "amp" {
     ]), 0)
   }
 }
+
+unit "tenants" {
+  expansion {
+    count = length(local.regions)
+  }
+  enabled = local.global.locals.down_region != (count.index + 1)
+
+  # checkov:skip=CKV_TF_1,CKV_TF_2:False positives
+  # Version tags (feature-FEATURENAME-vX.Y.Z) use git subtrees (no path); branches need the feature path.
+  source = "git::https://github.com/fabricetriboix/eurus-aws.git//${can(regex("^feature-.+-v[0-9]+\\.[0-9]+\\.[0-9]+$", local.config.features.tenants.version)) ? "" : "feature/tenants"}?ref=${local.config.features.tenants.version}"
+
+  path = "feature-tenants-${count.index}"
+
+  values = {
+    enabled      = local.config.features.amp.enabled
+    version      = local.config.features.amp.version
+    account_type = local.config.account_type
+    realm        = local.config.realm
+    env          = local.config.env
+    region       = local.regions[count.index]
+    tenants_dir  = "${get_repo_root()}/tenants"
+  }
+}
