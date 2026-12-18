@@ -23,18 +23,18 @@ variable "region" {
   type        = string
 }
 
-variable "cluster_name_suffix" {
-  description = "The suffix of the ECS cluster name"
+variable "cluster_name_prefix" {
+  description = "The prefix of the ECS cluster name"
   type        = string
 
   validation {
-    condition     = length(var.cluster_name_suffix) > 1 && length(var.cluster_name_suffix) <= 16
-    error_message = "The `cluster_name_suffix` variable must be set and must have at most 16 characters and at least 2 characters."
+    condition     = length(var.cluster_name_prefix) > 1 && length(var.cluster_name_prefix) <= 16
+    error_message = "The `cluster_name_prefix` variable must be set and must have at most 16 characters and at least 2 characters."
   }
 
   validation {
-    condition     = can(regex("^[a-z0-9]+$", var.cluster_name_suffix))
-    error_message = "The `cluster_name_suffix` variable must contain only lowercase alphanumeric characters."
+    condition     = can(regex("^[a-z0-9]+$", var.cluster_name_prefix))
+    error_message = "The `cluster_name_prefix` variable must contain only lowercase alphanumeric characters."
   }
 }
 

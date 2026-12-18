@@ -5,7 +5,8 @@ resource "aws_cloudwatch_log_group" "logs" {
   retention_in_days = var.logs_retention_days
 
   tags = merge(local.tags, {
-    Name = "/${var.org}/${var.project}/${var.env}/ecs-cluster-logs/${local.cluster_name}"
+    Name    = "/${var.org}/${var.project}/${var.env}/ecs-cluster-logs/${local.cluster_name}"
+    Purpose = "ECS Cluster Logs"
   })
 }
 
