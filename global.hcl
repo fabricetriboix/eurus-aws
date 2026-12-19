@@ -2,6 +2,7 @@ locals {
   regions = [get_env("AWS_REGION1"), get_env("AWS_REGION2")]
   org     = get_env("ORG")
   project = get_env("PROJECT")
+  dns_base = get_env("DNS_BASE")
 
   # DOWN_REGION can be either "1" or "2"; "0" means no region is down
   down_region = tonumber(get_env("DOWN_REGION", "0"))
