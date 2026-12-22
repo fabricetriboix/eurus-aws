@@ -5,23 +5,45 @@ on:
   workflow_dispatch:
     inputs:
       image:
-        description: "Public image to import; eg: `nginx:1.31.6`"
+        description: Public image to import; eg: `nginx:1.31.6`
         required: true
         type: string
+      env:
+        description: Environment to import the image to; eg: `cnp`, `cp`
+        required: true
+        type: string
+        choices:
+        - cnp
+        - cp
+      force:
+        description: Force import even if the image has HIGH/CRITICAL vulnerabilities
+        required: false
+        type: boolean
+        default: false
+      approval_id:
+        description: Approval ID to use for forcing the import; required if force is `true`
+        required: false
+        type: string
+        default: ''
+      digest:
+        description: Digest of the image to import; required if force is `true`
+        required: false
+        type: string
+        default: ''
+      reason:
+        description: Reason for forcing the import; required if force is `true`
+        required: false
+        type: string
+        default: ''
 
 permissions:
   id-token: write         # This is required for requesting the JWT
-  contents: read          # This is required for actions/checkout
   security-events: write  # For `github/codeql-action/upload-sarif` to upload SARIF results
-
-concurrency:
-  group: env-common-prod
-  cancel-in-progress: false
 
 jobs:
   import:
     runs-on: ubuntu-latest
-    environment: common-prod
+    environment: import-image
 
     steps:
     - name: Configure AWS credentials
@@ -29,7 +51,7 @@ jobs:
       with:
         role-to-assume: arn:aws:iam::${{ vars.AWS_MANAGEMENT_ACCOUNT_ID }}:role/github-actions-role
         role-session-name: github-actions
-        aws-region: ${{ vars.AWS_REGION }}
+        aws-region: ${{ case(vars.DOWN_REGION == '1', vars.AWS_REGION2, vars.AWS_REGION1) }}
 
     - name: Check if AWS credentials have been set
       if: failure()
@@ -41,7 +63,7 @@ jobs:
     - name: Assume role in child account
       shell: bash
       env:
-        AWS_REGION: ${{ vars.AWS_REGION }}
+        AWS_REGION: ${{ case(vars.DOWN_REGION == '1', vars.AWS_REGION2, vars.AWS_REGION1) }}
       run: |
         trap 'echo "FAILURE_REASON=Failed to assume role in child account" >> "$GITHUB_ENV" && exit 1' ERR
         creds=$(aws sts assume-role --role-arn "arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/tf-role-${{ vars.AWS_REGION }}" --role-session-name import-image)
