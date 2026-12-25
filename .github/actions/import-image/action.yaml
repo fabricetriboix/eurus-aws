@@ -9,10 +9,6 @@ inputs:
   role-arn:
     description: "ARN of the role to assume"
     required: true
-  mgt-account-id:
-    description: ID of the AWS management account
-    required: true
-    type: string
   account-id:
     description: ID of the AWS account to import the image to
     required: true
@@ -55,20 +51,6 @@ inputs:
 runs:
   using: composite
   steps:
-  - name: Configure AWS credentials
-    uses: aws-actions/configure-aws-credentials@v6
-    with:
-      role-to-assume: arn:aws:iam::${{ inputs.mgt-account-id }}:role/github-actions-role-${{ inputs.org }}-${{ inputs.project }}
-      role-session-name: github-actions
-      aws-region: ${{ inputs.region }}
-
-  - name: Check if AWS credentials have been set
-    if: failure()
-    shell: bash
-    run: |
-      echo "FAILURE_REASON=Failed to configure AWS credentials" >> "$GITHUB_ENV"
-      exit 1
-
   - name: Assume role in child account
     if: success()
     shell: bash
@@ -202,6 +184,11 @@ runs:
       exit-code: '0'
       skip-setup-trivy: true
 
+  - name: Check if trivy successfully scanned the image for HIGH or CRITICAL vulnerabilities
+    if: failure() && env.FAILURE_REASON == '' && env.CAN_SCAN == 'yes' && env.IMAGE_PULLED == 'yes'
+    shell: bash
+    run: echo "FAILURE_REASON=Trivy failed to scan the image for HIGH or CRITICAL vulnerabilities" >> "$GITHUB_ENV"
+
   - name: Audit trail
     if: always()
     shell: bash
@@ -243,6 +230,7 @@ runs:
       force="$FORCE"
       approval_id="$APPROVAL_ID"
       force_reason="$REASON"
+
       jq -n \
         --arg actor "$actor" \
         --arg actor_id "$actor_id" \
@@ -259,7 +247,6 @@ runs:
         --argjson force "$force" \
         --arg approval_id "$approval_id" \
         --arg force_reason "$force_reason" \
-        --slurpfile findings trivy-high-critical.json \
         '{
           actor: $actor,
           actor_id: $actor_id,
@@ -275,9 +262,15 @@ runs:
           success: $success,
           force: $force,
           approval_id: $approval_id,
-          force_reason: $force_reason,
-          findings: $findings[0]
+          force_reason: $force_reason
         }' > "$filename"
+
+      if [ -r trivy-high-critical.json ]; then
+        jq --slurpfile findings trivy-high-critical.json \
+          '. + {findings: $findings[0]}' "$filename" > "$filename.tmp"
+          mv -f "$filename.tmp" "$filename"
+      fi
+
       bucket="${ORG}-${PROJECT}-${ENV}-${region}-ecr"
       date_dir="${utc_now%%T*}"
       audit_file="s3://$bucket/audit/import/$date_dir/$filename"
