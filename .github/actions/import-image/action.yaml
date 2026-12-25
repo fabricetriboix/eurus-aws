@@ -9,6 +9,10 @@ inputs:
   role-arn:
     description: "ARN of the role to assume"
     required: true
+  mgt-account-id:
+    description: ID of the AWS management account
+    required: true
+    type: string
   account-id:
     description: ID of the AWS account to import the image to
     required: true
@@ -51,23 +55,6 @@ inputs:
 runs:
   using: composite
   steps:
-  - name: Check if additional parameters are set in case of force import
-    if: inputs.force == 'true'
-    shell: bash
-    run: |
-      if [ -z "${{ inputs.approval-id }}" ]; then
-        echo "FAILURE_REASON=Parameter `approval-id` is required when force import is enabled" >> "$GITHUB_ENV"
-        exit 1
-      fi
-      if [ -z "${{ inputs.reason }}" ]; then
-        echo "FAILURE_REASON=Parameter `reason` is required when force import is enabled" >> "$GITHUB_ENV"
-        exit 1
-      fi
-      if [ -z "${{ inputs.expected-digest }}" ]; then
-        echo "FAILURE_REASON=Parameter `digest` is required when force import is enabled" >> "$GITHUB_ENV"
-        exit 1
-      fi
-
   - name: Configure AWS credentials
     uses: aws-actions/configure-aws-credentials@v6
     with:
@@ -83,6 +70,7 @@ runs:
       exit 1
 
   - name: Assume role in child account
+    if: success()
     shell: bash
     env:
       AWS_REGION: ${{ inputs.region }}
@@ -94,26 +82,54 @@ runs:
       echo "AWS_SESSION_TOKEN=$(echo "$creds" | jq -r '.Credentials.SessionToken')" >> $GITHUB_ENV
       echo "AWS_CREDS_OK=yes" >> "$GITHUB_ENV"
 
+  - name: Check if additional parameters are set in case of force import
+    if: success() && inputs.force == 'true'
+    shell: bash
+    env:
+      APPROVAL_ID: ${{ inputs.approval-id }}
+      REASON: ${{ inputs.reason }}
+      EXPECTED_DIGEST: ${{ inputs.expected-digest }}
+    run: |
+      if [ -z "$APPROVAL_ID" ]; then
+        echo 'FAILURE_REASON=Parameter `approval-id` is required when force import is enabled' >> "$GITHUB_ENV"
+        exit 1
+      fi
+      if [ -z "$REASON" ]; then
+        echo 'FAILURE_REASON=Parameter `reason` is required when force import is enabled' >> "$GITHUB_ENV"
+        exit 1
+      fi
+      if [ -z "$EXPECTED_DIGEST" ]; then
+        echo 'FAILURE_REASON=Parameter `digest` is required when force import is enabled' >> "$GITHUB_ENV"
+        exit 1
+      fi
+
   - name: Pull image
     shell: bash
     env:
       SOURCE_IMAGE: ${{ inputs.image }}
+      FORCE: ${{ inputs.force }}
+      EXPECTED_DIGEST: ${{ inputs.expected-digest }}
     run: |
       if ! docker pull "$SOURCE_IMAGE"; then
         echo "FAILURE_REASON=Failed to pull source image" >> "$GITHUB_ENV"
+        echo "IMAGE_PULLED=no" >> "$GITHUB_ENV"
         exit 1
       fi
+      echo "IMAGE_PULLED=yes" >> "$GITHUB_ENV"
       digest=$(docker inspect --format='{{index .RepoDigests 0}}' "$SOURCE_IMAGE" | cut -d'@' -f2)
       echo "DIGEST=$digest"
-      if [ "${{ inputs.force }}" == "true" ]; then
-        if [ "$digest" != "${{ inputs.expected-digest }}" ]; then
-          echo "FAILURE_REASON=Digest mismatch (expected: ${{ inputs.expected-digest }}, actual: $digest)" >> "$GITHUB_ENV"
+      echo "DIGEST=$digest" >> "$GITHUB_ENV"
+      if [ "$FORCE" == "true" ]; then
+        if [ "$digest" != "$EXPECTED_DIGEST" ]; then
+          echo "FAILURE_REASON=Digest mismatch (expected: $EXPECTED_DIGEST, actual: $digest)" >> "$GITHUB_ENV"
+          echo "CAN_SCAN=no" >> "$GITHUB_ENV"
           exit 1
         fi
       fi
-      echo "DIGEST=$digest" >> "$GITHUB_ENV"
+      echo "CAN_SCAN=yes" >> "$GITHUB_ENV"
 
   - name: Run trivy
+    if: success() && env.CAN_SCAN == 'yes'
     uses: aquasecurity/trivy-action@v0.36.0
     with:
       image-ref: ${{ inputs.image }}
@@ -127,6 +143,7 @@ runs:
       echo "FAILURE_REASON=Failed to generate Trivy report" >> "$GITHUB_ENV"
 
   - name: Upload trivy report
+    if: success() && env.CAN_SCAN == 'yes'
     uses: github/codeql-action/upload-sarif@v4
     with:
       sarif_file: trivy-report.sarif
@@ -137,21 +154,23 @@ runs:
     run: echo "FAILURE_REASON=Failed to upload Trivy SARIF report" >> "$GITHUB_ENV"
 
   - name: Fail on HIGH or CRITICAL vulnerabilities
-    if: inputs.force == 'false'
+    if: success() && inputs.force == 'false' && env.CAN_SCAN == 'yes'
     uses: aquasecurity/trivy-action@v0.36.0
     with:
       image-ref: ${{ inputs.image }}
-      format: table
+      format: json
+      output: trivy-high-critical.json
       severity: HIGH,CRITICAL
       exit-code: '1'
       skip-setup-trivy: true
 
   - name: Record vulnerability gate failure
-    if: inputs.force == 'false' && failure() && env.FAILURE_REASON == ''
+    if: inputs.force == 'false' && failure() && env.FAILURE_REASON == '' && env.CAN_SCAN == 'yes'
     shell: bash
     run: echo "FAILURE_REASON=Source image has HIGH or CRITICAL vulnerabilities" >> "$GITHUB_ENV"
 
   - name: Tag and push image
+    if: success()
     shell: bash
     env:
       SOURCE_IMAGE: ${{ inputs.image }}
@@ -172,8 +191,19 @@ runs:
       docker tag "$SOURCE_IMAGE" "$image"
       docker push "$image"
 
+  - name: Record trivy high critical findings
+    if: always() && env.IMAGE_PULLED == 'yes' && env.CAN_SCAN == 'yes'
+    uses: aquasecurity/trivy-action@v0.36.0
+    with:
+      image-ref: ${{ inputs.image }}
+      format: json
+      output: trivy-high-critical.json
+      severity: HIGH,CRITICAL
+      exit-code: '0'
+      skip-setup-trivy: true
+
   - name: Audit trail
-    if: success() || failure()
+    if: always()
     shell: bash
     env:
       SOURCE_IMAGE: ${{ inputs.image }}
@@ -196,6 +226,7 @@ runs:
       utc_now=$(date -u +%Y%m%dT%H%M%S)
       src="$SOURCE_IMAGE"
       dst="${DST_IMAGE:-}"
+      image_pulled="${IMAGE_PULLED:-no}"
       digest="${DIGEST:-}"
       account_id="$ACCOUNT_ID"
       region="$AWS_REGION"
@@ -218,6 +249,7 @@ runs:
         --arg utc_now "$utc_now" \
         --arg src "$src" \
         --arg dst "$dst" \
+        --arg image_pulled "$image_pulled" \
         --arg digest "$digest" \
         --arg account_id "$account_id" \
         --arg region "$region" \
@@ -227,12 +259,14 @@ runs:
         --argjson force "$force" \
         --arg approval_id "$approval_id" \
         --arg force_reason "$force_reason" \
+        --slurpfile findings trivy-high-critical.json \
         '{
           actor: $actor,
           actor_id: $actor_id,
           utc_now: $utc_now,
           src: $src,
           dst: $dst,
+          image_pulled: $image_pulled,
           digest: $digest,
           account_id: $account_id,
           region: $region,
@@ -241,7 +275,8 @@ runs:
           success: $success,
           force: $force,
           approval_id: $approval_id,
-          force_reason: $force_reason
+          force_reason: $force_reason,
+          findings: $findings[0]
         }' > "$filename"
       bucket="${ORG}-${PROJECT}-${ENV}-${region}-ecr"
       date_dir="${utc_now%%T*}"
