@@ -19,12 +19,12 @@ on:
         type: string
         default: ''
       digest:
-        description: Digest of the image to import; required if force is `true`
+        description: Digest of the image to import in the form "sha256:..."; required if force is `true`
         required: false
         type: string
         default: ''
       reason:
-        description: Why importing this image is necessary; required if force is `true`
+        description: Why is importing this image necessary; required if force is `true`
         required: false
         type: string
         default: ''
@@ -35,6 +35,17 @@ permissions:
   security-events: write  # For `github/codeql-action/upload-sarif` to upload SARIF results
 
 jobs:
+  show-parameters:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Show parameters
+      run: |
+        echo "image: ${{ inputs.image }}"
+        echo "force: ${{ inputs.force }}"
+        echo "approval-id: ${{ inputs.approval-id }}"
+        echo "digest: ${{ inputs.digest }}"
+        echo "reason: ${{ inputs.reason }}"
+
   import:
     runs-on: ubuntu-latest
     environment: cnp
