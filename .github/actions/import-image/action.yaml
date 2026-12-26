@@ -151,7 +151,7 @@ runs:
     shell: bash
     run: |
       echo "FAILURE_REASON=Source image has HIGH or CRITICAL vulnerabilities" >> "$GITHUB_ENV"
-      echo "Failed to import image: $FAILURE_REASON"
+      echo "ERROR: Failed to import: Source image has HIGH or CRITICAL vulnerabilities"
 
   - name: Tag and push image
     if: success()
