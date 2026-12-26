@@ -3,7 +3,7 @@ description: Import a publicly-available container image into the ECR registry
 
 inputs:
   image:
-    description: Full URI of the public image to import; eg: `nginx:1.31.6`
+    description: "Full URI of the public image to import; eg: `nginx:1.31.6`"
     required: true
     type: string
   role-arn:
@@ -24,7 +24,7 @@ inputs:
     description: Project name
     required: true
   env:
-    description: Environment to import the image to; eg: `cnp`, `cp`
+    description: "Environment to import the image to; eg: `cnp`, `cp`"
     required: true
     type: string
   force:
