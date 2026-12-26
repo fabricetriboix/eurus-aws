@@ -1,5 +1,5 @@
-# Copy a publicly-available container image into the non-prod ECR registry
-name: ++ Import public image into nonprod ECR
+# Copy a publicly-available container image into ECR
+name: ++ Import public image into ECR
 
 on:
   workflow_dispatch:
@@ -11,8 +11,8 @@ on:
       env:
         description: Environment to import the image to
         required: true
-        type: string
-        choices:
+        type: choice
+        options:
         - cnp
         - cp
         default: cnp
