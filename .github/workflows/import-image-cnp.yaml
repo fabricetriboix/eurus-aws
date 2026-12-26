@@ -1,5 +1,5 @@
 # Copy a publicly-available container image into the non-prod ECR registry
-name: ++ Import public container image into common-nonprod ECR
+name: ++ Import public image into nonprod ECR
 
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ on:
         type: string
         default: ''
       reason:
-        description: Reason for forcing the import; required if force is `true`
+        description: Why importing this image is necessary; required if force is `true`
         required: false
         type: string
         default: ''

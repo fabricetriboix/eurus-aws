@@ -244,6 +244,7 @@ runs:
         --arg github_run_id "$run_id" \
         --arg github_run_url "$run_url" \
         --argjson success "$success" \
+        --arg reason "$reason" \
         --argjson force "$force" \
         --arg approval_id "$approval_id" \
         --arg force_reason "$force_reason" \
@@ -260,6 +261,7 @@ runs:
           github_run_id: $github_run_id,
           github_run_url: $github_run_url,
           success: $success,
+          reason: $reason,
           force: $force,
           approval_id: $approval_id,
           force_reason: $force_reason
