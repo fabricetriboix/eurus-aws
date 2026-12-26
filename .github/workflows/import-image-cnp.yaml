@@ -13,7 +13,7 @@ on:
         required: false
         type: boolean
         default: false
-      approval_id:
+      approval-id:
         description: Approval ID to use for forcing the import; required if force is `true`
         required: false
         type: string
