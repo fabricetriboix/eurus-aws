@@ -1,0 +1,77 @@
+# Copy a publicly-available container image into the prod ECR registry
+name: ++ Import public image into prod ECR
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: "Public image to import; eg: `nginx:1.31.6`"
+        required: true
+        type: string
+      force:
+        description: Force import even if the image has HIGH/CRITICAL vulnerabilities
+        required: false
+        type: boolean
+        default: false
+      approval-id:
+        description: Approval ID to use for forcing the import; required if force is `true`
+        required: false
+        type: string
+        default: ''
+      digest:
+        description: Digest of the image to import in the form "sha256:..."; required if force is `true`
+        required: false
+        type: string
+        default: ''
+      reason:
+        description: Why is importing this image necessary; required if force is `true`
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  id-token: write         # This is required for requesting the JWT
+  contents: read          # This is required for actions/checkout
+  security-events: write  # For `github/codeql-action/upload-sarif` to upload SARIF results
+
+jobs:
+  show-parameters:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Show parameters
+      run: |
+        echo "image: ${{ inputs.image }}"
+        echo "force: ${{ inputs.force }}"
+        echo "approval-id: ${{ inputs.approval-id }}"
+        echo "digest: ${{ inputs.digest }}"
+        echo "reason: ${{ inputs.reason }}"
+
+  import:
+    runs-on: ubuntu-latest
+    environment: cp
+
+    steps:
+    - name: Checkout the code
+      uses: actions/checkout@v5
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v6
+      with:
+        role-to-assume: arn:aws:iam::${{ vars.AWS_MANAGEMENT_ACCOUNT_ID }}:role/github-actions-role-${{ vars.ORG }}-${{ vars.PROJECT }}
+        role-session-name: github-actions
+        aws-region: ${{ case(vars.DOWN_REGION == '1', vars.AWS_REGION2, vars.AWS_REGION1) }}
+
+    - name: Run import image action
+      uses: ./.github/actions/import-image
+      with:
+        image: ${{ inputs.image }}
+        role-arn: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/tf-role-${{ vars.ORG }}-${{ vars.PROJECT }}
+        account-id: ${{ vars.AWS_ACCOUNT_ID }}
+        region: ${{ case(vars.DOWN_REGION == '1', vars.AWS_REGION2, vars.AWS_REGION1) }}
+        org: ${{ vars.ORG }}
+        project: ${{ vars.PROJECT }}
+        env: cp
+        force: ${{ inputs.force }}
+        approval-id: ${{ inputs.approval-id }}
+        reason: ${{ inputs.reason }}
+        expected-digest: ${{ inputs.digest }}
