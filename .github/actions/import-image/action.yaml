@@ -73,18 +73,18 @@ runs:
       EXPECTED_DIGEST: ${{ inputs.expected-digest }}
     run: |
       if [ -z "$APPROVAL_ID" ]; then
-        echo 'FAILURE_REASON=Parameter `approval-id` is required when force import is enabled' >> "$GITHUB_ENV"
-        echo "ERROR: Parameter `approval-id` is required when force import is enabled"
+        echo 'FAILURE_REASON=Parameter approval-id is required when force import is enabled' >> "$GITHUB_ENV"
+        echo "ERROR: Parameter approval-id is required when force import is enabled"
         exit 1
       fi
       if [ -z "$REASON" ]; then
-        echo 'FAILURE_REASON=Parameter `reason` is required when force import is enabled' >> "$GITHUB_ENV"
-        echo "ERROR: Parameter `reason` is required when force import is enabled"
+        echo 'FAILURE_REASON=Parameter reason is required when force import is enabled' >> "$GITHUB_ENV"
+        echo "ERROR: Parameter reason is required when force import is enabled"
         exit 1
       fi
       if [ -z "$EXPECTED_DIGEST" ]; then
-        echo 'FAILURE_REASON=Parameter `digest` is required when force import is enabled' >> "$GITHUB_ENV"
-        echo "ERROR: Parameter `digest` is required when force import is enabled"
+        echo 'FAILURE_REASON=Parameter digest is required when force import is enabled' >> "$GITHUB_ENV"
+        echo "ERROR: Parameter digest is required when force import is enabled"
         exit 1
       fi
 
