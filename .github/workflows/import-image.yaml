@@ -1,5 +1,5 @@
-# Copy a publicly-available container image into the non-prod ECR registry
-name: ++ Import public image into nonprod ECR
+# Copy a publicly-available container image into ECR
+name: ++ Import public image into ECR
 
 on:
   workflow_dispatch:
@@ -8,6 +8,14 @@ on:
         description: "Public image to import; eg: `nginx:1.31.6`"
         required: true
         type: string
+      env:
+        description: Environment to import the image to
+        required: true
+        type: choice
+        options:
+        - cnp
+        - cp
+        default: cnp
       force:
         description: Force import even if the image has HIGH/CRITICAL vulnerabilities
         required: false
@@ -48,7 +56,7 @@ jobs:
 
   import:
     runs-on: ubuntu-latest
-    environment: cnp
+    environment: ${{ inputs.env }}
 
     steps:
     - name: Checkout the code
@@ -70,7 +78,7 @@ jobs:
         region: ${{ case(vars.DOWN_REGION == '1', vars.AWS_REGION2, vars.AWS_REGION1) }}
         org: ${{ vars.ORG }}
         project: ${{ vars.PROJECT }}
-        env: cnp
+        env: ${{ inputs.env }}
         force: ${{ inputs.force }}
         approval-id: ${{ inputs.approval-id }}
         reason: ${{ inputs.reason }}
