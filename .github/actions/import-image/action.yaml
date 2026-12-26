@@ -74,14 +74,17 @@ runs:
     run: |
       if [ -z "$APPROVAL_ID" ]; then
         echo 'FAILURE_REASON=Parameter `approval-id` is required when force import is enabled' >> "$GITHUB_ENV"
+        echo "ERROR: Parameter `approval-id` is required when force import is enabled"
         exit 1
       fi
       if [ -z "$REASON" ]; then
         echo 'FAILURE_REASON=Parameter `reason` is required when force import is enabled' >> "$GITHUB_ENV"
+        echo "ERROR: Parameter `reason` is required when force import is enabled"
         exit 1
       fi
       if [ -z "$EXPECTED_DIGEST" ]; then
         echo 'FAILURE_REASON=Parameter `digest` is required when force import is enabled' >> "$GITHUB_ENV"
+        echo "ERROR: Parameter `digest` is required when force import is enabled"
         exit 1
       fi
 
@@ -95,6 +98,7 @@ runs:
       if ! docker pull "$SOURCE_IMAGE"; then
         echo "FAILURE_REASON=Failed to pull source image" >> "$GITHUB_ENV"
         echo "IMAGE_PULLED=no" >> "$GITHUB_ENV"
+        echo "ERROR: Failed to pull source image"
         exit 1
       fi
       echo "IMAGE_PULLED=yes" >> "$GITHUB_ENV"
@@ -105,6 +109,7 @@ runs:
         if [ "$digest" != "$EXPECTED_DIGEST" ]; then
           echo "FAILURE_REASON=Digest mismatch (expected: $EXPECTED_DIGEST, actual: $digest)" >> "$GITHUB_ENV"
           echo "CAN_SCAN=no" >> "$GITHUB_ENV"
+          echo "ERROR: Digest mismatch (expected: $EXPECTED_DIGEST, actual: $digest)"
           exit 1
         fi
       fi
@@ -123,6 +128,7 @@ runs:
     shell: bash
     run: |
       echo "FAILURE_REASON=Failed to generate Trivy report" >> "$GITHUB_ENV"
+      echo "ERROR: Failed to generate Trivy report"
 
   - name: Upload trivy report
     if: success() && env.CAN_SCAN == 'yes'
@@ -133,7 +139,9 @@ runs:
   - name: Record trivy report upload failure
     if: failure() && env.FAILURE_REASON == ''
     shell: bash
-    run: echo "FAILURE_REASON=Failed to upload Trivy SARIF report" >> "$GITHUB_ENV"
+    run: |
+      echo "FAILURE_REASON=Failed to upload Trivy SARIF report" >> "$GITHUB_ENV"
+      echo "ERROR: Failed to upload Trivy SARIF report"
 
   - name: Fail on HIGH or CRITICAL vulnerabilities
     if: success() && inputs.force == 'false' && env.CAN_SCAN == 'yes'
@@ -189,7 +197,9 @@ runs:
   - name: Check if trivy successfully scanned the image for HIGH or CRITICAL vulnerabilities
     if: failure() && env.FAILURE_REASON == '' && env.CAN_SCAN == 'yes' && env.IMAGE_PULLED == 'yes'
     shell: bash
-    run: echo "FAILURE_REASON=Trivy failed to scan the image for HIGH or CRITICAL vulnerabilities" >> "$GITHUB_ENV"
+    run: |
+      echo "FAILURE_REASON=Trivy failed to scan the image for HIGH or CRITICAL vulnerabilities" >> "$GITHUB_ENV"
+      echo "ERROR: Failed to import: Trivy failed to scan the image for HIGH or CRITICAL vulnerabilities"
 
   - name: Audit trail
     if: always()
