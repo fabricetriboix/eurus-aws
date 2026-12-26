@@ -149,7 +149,7 @@ runs:
   - name: Record vulnerability gate failure
     if: inputs.force == 'false' && failure() && env.FAILURE_REASON == '' && env.CAN_SCAN == 'yes'
     shell: bash
-    run:
+    run: |
       echo "FAILURE_REASON=Source image has HIGH or CRITICAL vulnerabilities" >> "$GITHUB_ENV"
       echo "Failed to import image: $FAILURE_REASON"
 
