@@ -28,18 +28,18 @@ locals {
   pull_account_ids = compact(values.realm == "prod" ?
     concat([
       for id in split(",", get_env("COMMON_NONPROD_ACCOUNT_IDS", "")) : trimspace(id)
-    ], [
+      ], [
       for id in split(",", get_env("COMMON_PROD_ACCOUNT_IDS", "")) : trimspace(id)
-    ], [
+      ], [
       for id in split(",", get_env("APP_NONPROD_ACCOUNT_IDS", "")) : trimspace(id)
-    ], [
+      ], [
       for id in split(",", get_env("APP_PROD_ACCOUNT_IDS", "")) : trimspace(id)
     ])
     : concat([
       for id in split(",", get_env("COMMON_NONPROD_ACCOUNT_IDS", "")) : trimspace(id)
-    ], [
+      ], [
       for id in split(",", get_env("APP_NONPROD_ACCOUNT_IDS", "")) : trimspace(id)
-    ]))
+  ]))
 }
 
 exclude {

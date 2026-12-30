@@ -40,8 +40,8 @@ provider "aws" {
   }
 }
 
-%{ for account_name, account in include.accounts.locals.accounts }
-%{ for region in include.global.locals.regions }
+%{for account_name, account in include.accounts.locals.accounts}
+%{for region in include.global.locals.regions}
 provider "aws" {
   alias  = "${account_name}-${region}"
   region = "${region}"
@@ -63,8 +63,8 @@ provider "aws" {
     }
   }
 }
-%{ endfor }
-%{ endfor }
+%{endfor}
+%{endfor}
 EOF
 }
 
@@ -73,8 +73,8 @@ generate "bootstrap" {
   if_exists = "overwrite_terragrunt"
 
   contents = <<EOF
-%{ for account_name, account in include.accounts.locals.accounts }
-%{ for i, region in include.global.locals.regions }
+%{for account_name, account in include.accounts.locals.accounts}
+%{for i, region in include.global.locals.regions}
 module "bootstrap_${account_name}_${region}" {
 
   providers = {
@@ -93,8 +93,8 @@ module "bootstrap_${account_name}_${region}" {
   create_tf_role             = ${i == 0}
   management_github_role_arn = aws_iam_role.github_actions_role.arn
 }
-%{ endfor }
-%{ endfor }
+%{endfor}
+%{endfor}
 EOF
 }
 

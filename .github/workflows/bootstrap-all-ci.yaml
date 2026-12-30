@@ -15,7 +15,7 @@ on:
     - Makefile
 
 permissions:
-  id-token: write         # This is required for requesting the JWT
+  id-token: write         # This is required for requesting the AWS JWT
   contents: read          # This is required for actions/checkout
   security-events: write  # For `github/codeql-action/upload-sarif` to upload SARIF results
 
@@ -68,6 +68,7 @@ jobs:
         AWS_REGION2: ${{ vars.AWS_REGION2 }}
         ORG: ${{ vars.ORG }}
         PROJECT: ${{ vars.PROJECT }}
+        DNS_BASE: ${{ vars.DNS_BASE }}
       run: |
         make ci-bootstrap-all CHECKOV=0
 

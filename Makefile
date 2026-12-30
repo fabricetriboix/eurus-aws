@@ -15,8 +15,8 @@ SHELL := /bin/bash
 DOWN_REGION ?= 0
 CHECKOV ?= 1
 CHECKOV_QUIET ?= 1
-MODULES := bootstrap ecs-cluster amg
-FEATURES := networking amg amp ecs-plf codeartifact ecr
+MODULES := bootstrap ecs tenant
+FEATURES := networking amg amp codeartifact ecr tenants
 BOOTSTRAPS := all
 ENVS := cnp
 ACTION ?= apply
@@ -72,6 +72,7 @@ ci-module-%:
 ci-feature-%:
 	@set -euxo pipefail && \
 		cd feature/$* && \
+		terragrunt hcl format --check . && \
 		tofu fmt -check -recursive . && \
 		tofu init -upgrade && \
 		tofu validate && \
@@ -81,6 +82,7 @@ ci-feature-%:
 ci-bootstrap-%:
 	@set -euxo pipefail && \
 		cd bootstrap/$* && \
+		terragrunt hcl format --check . && \
 		tofu fmt -check -recursive . && \
 		terragrunt init -upgrade && \
 		terragrunt validate && \
@@ -91,6 +93,7 @@ ci-env-%:
 	@set -euxo pipefail && \
 		cd env/$* && \
 		export TF_INPUT=0 && \
+		terragrunt hcl format --check . && \
 		terragrunt stack generate && \
 		terragrunt --non-interactive stack run plan \
 			--queue-include-external && \

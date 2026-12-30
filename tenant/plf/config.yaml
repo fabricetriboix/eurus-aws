@@ -1,0 +1,8 @@
+logs_retention_days: 30
+
+apps:
+  nginx:
+    repo: https://github.com/fabricetriboix/eurus-aws
+    path: tenant/plf/nginx
+    mcpu: 256
+    mem_mb: 256

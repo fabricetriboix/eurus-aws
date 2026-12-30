@@ -56,6 +56,7 @@ jobs:
         aws-region: ${{ vars.AWS_REGION }}
         org: ${{ vars.ORG }}
         project: ${{ vars.PROJECT }}
+        dns-base: ${{ vars.DNS_BASE }}
         common-nonprod-account-ids: ${{ vars.COMMON_NONPROD_ACCOUNT_IDS }}
         common-prod-account-ids: ${{ vars.COMMON_PROD_ACCOUNT_IDS }}
         app-nonprod-account-ids: ${{ vars.APP_NONPROD_ACCOUNT_IDS }}

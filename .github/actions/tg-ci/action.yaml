@@ -30,6 +30,9 @@ inputs:
   project:
     description: Project name
     required: true
+  dns-base:
+    description: "Base DNS domain name"
+    required: true
   common-nonprod-account-ids:
     description: "Comma-separated list of IDs of AWS accounts of type `common` and realm `nonprod`; eg: \"123456789012,123456789013\""
     required: false
@@ -73,6 +76,7 @@ runs:
         ${{ runner.os }}-tf-
 
   - name: Assume role in child account
+    if: inputs.component-type == 'env'
     shell: bash
     env:
       AWS_REGION: ${{ inputs.sts-region }}
@@ -90,6 +94,7 @@ runs:
       DOWN_REGION: ${{ inputs.down-region }}
       ORG: ${{ inputs.org }}
       PROJECT: ${{ inputs.project }}
+      DNS_BASE: ${{ inputs.dns-base }}
       TF_PLUGIN_CACHE_DIR: /tmp/tf-cache
       COMMON_NONPROD_ACCOUNT_IDS: ${{ inputs.common-nonprod-account-ids }}
       COMMON_PROD_ACCOUNT_IDS: ${{ inputs.common-prod-account-ids }}
@@ -97,3 +102,23 @@ runs:
       APP_PROD_ACCOUNT_IDS: ${{ inputs.app-prod-account-ids }}
     run: |
       make ci-${{ inputs.component-type }}-${{ inputs.component-name }} CHECKOV=0
+
+  - name: Run Checkov
+    uses: bridgecrewio/checkov-action@v12
+    with:
+      directory: ./${{ inputs.component-type }}/${{ inputs.component-name }}
+      quiet: true
+      skip_check: CKV_TF_1,CKV_TF_2,CKV_AWS_338
+      output_format: cli,sarif
+      output_file_path: console,results.sarif
+
+  - name: Upload Checkov SARIF file
+    uses: github/codeql-action/upload-sarif@v4
+    # Results are generated only on a success or failure
+    # this is required since GitHub by default won't run the next step
+    # when the previous one has failed. Security checks that do not pass will 'fail'.
+    # An alternative is to add `continue-on-error: true` to the previous step
+    # Or 'soft_fail: true' to checkov.
+    if: success() || failure()
+    with:
+      sarif_file: results.sarif

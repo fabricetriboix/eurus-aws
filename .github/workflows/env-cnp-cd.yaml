@@ -11,7 +11,7 @@ on:
     - Makefile
 
 permissions:
-  id-token: write # This is required for requesting the JWT
+  id-token: write # This is required for requesting the AWS JWT
   contents: read  # This is required for actions/checkout
 
 concurrency:
@@ -46,6 +46,7 @@ jobs:
         sts-region: ${{ case(vars.DOWN_REGION == '1', vars.AWS_REGION2, vars.AWS_REGION1) }}
         org: ${{ vars.ORG }}
         project: ${{ vars.PROJECT }}
+        dns-base: ${{ vars.DNS_BASE }}
         common-nonprod-account-ids: ${{ vars.COMMON_NONPROD_ACCOUNT_IDS }}
         common-prod-account-ids: ${{ vars.COMMON_PROD_ACCOUNT_IDS }}
         app-nonprod-account-ids: ${{ vars.APP_NONPROD_ACCOUNT_IDS }}
