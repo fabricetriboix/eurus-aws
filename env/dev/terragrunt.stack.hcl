@@ -85,6 +85,6 @@ unit "tenants" {
     realm        = local.config.realm
     env          = local.config.env
     region       = local.regions[count.index]
-    tenants_dir  = "${get_repo_root()}/tenants"
+    tenants_dir  = "${get_repo_root()}/tenant"
   }
 }
