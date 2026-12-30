@@ -11,6 +11,10 @@ module "tenant" {
   #source = "git::https://github.com/fabricetriboix/eurus-aws.git//?ref=module-tenant-v1.0.0"
   source = "git::https://github.com/fabricetriboix/eurus-aws.git//module/tenant?ref=feat-tenants"
 
-  name   = each.key
-  config = each.value
+  org     = var.org
+  project = var.project
+  region  = var.region
+  env     = var.env
+  name    = each.key
+  config  = each.value
 }
