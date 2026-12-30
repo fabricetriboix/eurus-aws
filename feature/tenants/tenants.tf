@@ -1,6 +1,6 @@
 locals {
   tenants = {
-    for f in fileset(var.tenants_dir, "*/config.yaml") : basename(dirname(f)) => yamldecode(file("${var.tenants_dir}/${f}/config.yaml"))
+    for f in fileset(var.tenants_dir, "*/config.yaml") : basename(dirname(f)) => yamldecode(file("${var.tenants_dir}/${f}"))
   }
 }
 

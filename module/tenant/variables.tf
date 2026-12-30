@@ -28,7 +28,7 @@ variable "name" {
   type        = string
 
   validation {
-    condition = length(var.name) > 1 && length(var.name) < 17
+    condition     = length(var.name) > 1 && length(var.name) < 17
     error_message = "Tenant name must be between 2 and 16 characters: ${var.name}."
   }
 

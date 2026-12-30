@@ -33,7 +33,7 @@ variable "cluster_name_prefix" {
   }
 
   validation {
-    condition     = can(regex("^[a-z0-9]+$", var.cluster_name_prefix))
+    condition     = can(regex("^[-a-z0-9]+$", var.cluster_name_prefix))
     error_message = "The `cluster_name_prefix` variable must contain only lowercase alphanumeric characters."
   }
 }
