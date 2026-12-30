@@ -60,7 +60,7 @@ unit "amp" {
     region              = local.regions[count.index]
     logs_retention_days = try(local.config.features.amp.logs_retention_days, 10)
     common_account_env  = local.config.features.amp.common_account_env
-    common_account_id   = element(compact([
+    common_account_id = element(compact([
       for id in split(",", get_env("COMMON_NONPROD_ACCOUNT_IDS", "")) : trimspace(id)
     ]), 0)
   }

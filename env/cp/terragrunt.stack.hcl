@@ -52,13 +52,13 @@ unit "amg" {
   path = "feature-amg-${count.index}"
 
   values = {
-    enabled                 = local.config.features.amg.enabled
-    version                 = local.config.features.amg.version
-    account_type            = local.config.account_type
-    realm                   = local.config.realm
-    env                     = local.config.env
-    region                  = local.regions[count.index]
-    logs_retention_days     = try(local.config.features.amg.logs_retention_days, 10)
+    enabled             = local.config.features.amg.enabled
+    version             = local.config.features.amg.version
+    account_type        = local.config.account_type
+    realm               = local.config.realm
+    env                 = local.config.env
+    region              = local.regions[count.index]
+    logs_retention_days = try(local.config.features.amg.logs_retention_days, 10)
     data_source_account_ids = compact([
       for id in split(",", get_env("APP_PROD_ACCOUNT_IDS", "")) : trimspace(id)
     ])
