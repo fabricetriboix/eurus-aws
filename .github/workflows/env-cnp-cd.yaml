@@ -11,7 +11,7 @@ on:
     - Makefile
 
 permissions:
-  id-token: write # This is required for requesting the JWT
+  id-token: write # This is required for requesting the AWS JWT
   contents: read  # This is required for actions/checkout
 
 concurrency:

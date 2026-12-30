@@ -1,4 +1,4 @@
-name: OpenTofu CI - module/ecs-cluster
+name: OpenTofu CI - module/ecs
 
 on:
   pull_request:
@@ -9,8 +9,8 @@ on:
     branches:
     - main
     paths:
-    - module/ecs-cluster/**
-    - .github/workflows/module-ecs-cluster-ci.yaml
+    - module/ecs/**
+    - .github/workflows/module-ecs-ci.yaml
     - .github/actions/tf-ci/**
     - Makefile
 
@@ -30,4 +30,4 @@ jobs:
       uses: ./.github/actions/tf-ci
       with:
         component-type: module
-        component-name: ecs-cluster
+        component-name: ecs

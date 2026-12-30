@@ -73,6 +73,7 @@ runs:
         ${{ runner.os }}-tf-
 
   - name: Assume role in child account
+    if: inputs.component-type == 'env'
     shell: bash
     env:
       AWS_REGION: ${{ inputs.sts-region }}
