@@ -28,8 +28,8 @@ variable "cluster_name_prefix" {
   type        = string
 
   validation {
-    condition     = length(var.cluster_name_prefix) > 1 && length(var.cluster_name_prefix) <= 16
-    error_message = "The `cluster_name_prefix` variable must be set and must have at most 16 characters and at least 2 characters."
+    condition     = length(var.cluster_name_prefix) > 1 && length(var.cluster_name_prefix) <= 24
+    error_message = "The `cluster_name_prefix` variable must be set and must have at most 24 characters and at least 2 characters."
   }
 
   validation {
