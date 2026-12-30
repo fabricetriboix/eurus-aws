@@ -68,6 +68,7 @@ jobs:
         AWS_REGION2: ${{ vars.AWS_REGION2 }}
         ORG: ${{ vars.ORG }}
         PROJECT: ${{ vars.PROJECT }}
+        DNS_BASE: ${{ vars.DNS_BASE }}
       run: |
         make ci-bootstrap-all CHECKOV=0
 
